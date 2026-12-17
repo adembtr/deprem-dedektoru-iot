@@ -16,6 +16,7 @@ ve Telegram botu üzerinden bildirim gönderip komut alan IoT cihazı.
 | `diyagramlar/` | Rapordaki şekiller (UML, devre şeması, breadboard, iş modeli kanvası, büyük veri mimarisi) |
 | `diyagramlar/kaynak/` | Şekillerin kaynak dosyaları (PlantUML, SVG) ve raporu üreten script |
 | `EKSIKLER.txt` | Teslimden önce tamamlanacaklar |
+| `SUNUM_HAZIRLIK.md` | Sunum notu: 1 dakikalık anlatım, demo sırası, olası sorular ve cevaplar |
 
 ## Kurulum (kısa)
 
