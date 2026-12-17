@@ -135,7 +135,7 @@ const govde = [
     ['F3', 'Sarsıntı bitince sesi kesmek, uyarı ışığını ayarlanan süre boyunca yakmak (artçı uyarısı).'],
     ['F4', 'Her olayı kaydetmek: süre, en yüksek ivme (PGA), tahmini şiddet (MMI), yön ve baskın frekans.'],
     ['F5', 'Canlı grafik, ayarlar ve olay günlüğünü web tarayıcısında sunmak; internet olmadan da çalışmak.'],
-    ['F6', 'İnternet üzerinden Telegram bildirimi göndermek ve uzaktan komut almak (/durum, /sustur, /test, /sim).'],
+    ['F6', 'İnternet üzerinden Telegram bildirimi göndermek ve uzaktan komut almak (/durum, /gecmis, /grafik, /sustur, /test, /sim); sarsıntı raporunu tablo ve grafik olarak göndermek.'],
     ['F7', 'Eşik, ses, ışık süresi, WiFi ve bot anahtarını elektrik kesilse de saklamak (EEPROM).'],
     ['NF', 'Parça maliyeti 700 TL’nin altında; uygulama kurmadan tarayıcıyla kullanılabilir; USB 5 V ile çalışır; bot anahtarı kodda değil cihazda saklanır.'],
   ], [1.4, 14.6]),
@@ -218,20 +218,23 @@ const govde = [
     ['/telegram', 'Telegram bot anahtarını kaydeder (boş gönderilirse siler)'],
   ], [5.6, 10.4]),
   H2('4.5 Telegram ile internet üzerinden kontrol'),
-  P('Cihazın internet üzerinden kontrolü, Telegram Bot API [17] ile sağlanır. Kullanıcı Telegram’da @BotFather ile bir bot oluşturur ve verdiği anahtarı web arayüzüne girer; anahtar kodda değil cihazın EEPROM belleğinde durur. Kart, api.telegram.org adresine doğrudan HTTPS (BearSSL) ile bağlanır: getMe ile anahtarı doğrular, getUpdates ile gelen mesajları birkaç saniyede bir yoklar, sendMessage ile mesaj gönderir. Bota ilk /start yazan kişi cihazın sahibi olarak kaydedilir; başka kişilerden gelen komutlar yok sayılır. Bildirimler bir kuyruğa konur ve döngüde sırayla gönderilir. Her HTTPS isteği eşzamanlıdır (en fazla 5 sn zaman aşımı); bu sırada sensör okumasının ve alarm sesinin ne kadar etkilendiği gerçek bot testinde ölçülecektir. Bağlantı hatasında bekleme süresi 10 sn’den 80 sn’ye kadar artırılır. Deprem anındaki mesaj akışı Şekil 8’deki sıralama diyagramında gösterilmiştir.'),
+  P('Cihazın internet üzerinden kontrolü, Telegram Bot API [17] ile sağlanır. Kullanıcı Telegram’da @BotFather ile bir bot oluşturur ve verdiği anahtarı web arayüzüne girer; anahtar kodda değil cihazın EEPROM belleğinde durur. Kart, api.telegram.org adresine doğrudan HTTPS (BearSSL) ile bağlanır: getMe ile anahtarı doğrular, getUpdates ile gelen mesajları birkaç saniyede bir yoklar, sendMessage ile mesaj gönderir. Bota ilk /start yazan kişi cihazın sahibi olarak kaydedilir; başka kişilerden gelen komutlar yok sayılır. Bildirimler bir kuyruğa konur ve döngüde sırayla gönderilir. Her HTTPS isteği eşzamanlıdır (en fazla 5 sn zaman aşımı); bu sırada sensör okumasının ve alarm sesinin ne kadar etkilendiği gerçek bot testinde ölçülecektir. Bağlantı hatasında bekleme süresi 10 sn’den 80 sn’ye kadar artırılır. Deprem anındaki mesaj akışı Şekil 8’deki sıralama diyagramında gösterilmiştir. Sarsıntı bitince rapor, Telegram’ın HTML biçimiyle hizalı bir tablo olarak gönderilir; ardından sarsıntının titreşim grafiği resim olarak gelir (sendPhoto). Kart her 100 ms’nin en yüksek titreşimini son 15 saniye için bellekte tutar ve grafiğe bunları koyar.'),
   ...sekil('6_siralama_diyagrami.png', 14.5, 'UML sıralama diyagramı: sarsıntının algılanması, Telegram bildirimi ve uzaktan susturma.'),
   ...tablo('Telegram komutları ve otomatik mesajlar', ['Komut / olay', 'Cihazın yanıtı'], [
     ['/start', 'İlk yazan kişiyi sahip olarak kaydeder, komut listesini gönderir'],
-    ['/durum', 'Durum, anlık titreşim, eşik, sensör sıcaklığı, çalışma süresi ve yerel adres'],
+    ['/durum', 'Durum tablosu: anlık titreşim, eşik, sensör sıcaklığı, çalışma süresi ve yerel adres'],
+    ['/gecmis', 'Son 8 sarsıntı tablosu: no, saat, süre, en yüksek ivme, MMI'],
+    ['/grafik', 'Son 15 saniyenin titreşim grafiği (resim)'],
     ['/sustur', 'Çalan alarmı susturur ya da uyarı ışığını kapatır'],
     ['/test, /sim', 'Sesi dener; 8 saniyelik deprem simülasyonu başlatır'],
     ['Deprem başladı (otomatik)', '“DEPREM ALGILANDI!”, başlangıç ivmesi ve saat'],
-    ['Sarsıntı durdu (otomatik)', 'Süre, en yüksek ivme, tahmini şiddet (MMI), yön, frekans ve saat'],
+    ['Sarsıntı durdu (otomatik)', 'Rapor tablosu (süre, en yüksek ivme, MMI, yön, frekans, dikey pay, saat) ve sarsıntının titreşim grafiği'],
   ], [4.6, 11.4]),
   ...yerTutucu('Telegram sohbetinin ekran görüntüsü (deprem bildirimi ve /durum yanıtı)'),
   H2('4.6 Derste gösterilenin dışında kullanılan platformlar'),
   P('Derste NodeMCU ve Arduino IDE, Blynk/Arduino Cloud, App Inventor 2, NFC, Firebase, ThingSpeak, Postman ve Adafruit MQTT uygulamaları gösterilmiştir. Bu projede bunlara ek olarak şunlar kullanılmıştır:'),
   M('**Telegram Bot API:** Ek bir kütüphane ya da aracı sunucu olmadan, ESP8266 üzerinde doğrudan TLS istemcisiyle bildirim ve uzaktan komut.'),
+  M('**QuickChart:** Sarsıntı grafiği kartta çizilmez; kart son saniyelerin ölçümlerini bir QuickChart adresine yazar, Telegram resmi bu adresten kendisi indirir. Kartın sınırlı belleği yorulmaz.'),
   M('**Web Serial API:** Aynı web arayüzünün USB kablo üzerinden çalışması (tarayıcıdan seri port erişimi).'),
   M('**DNS sunucusu (captive portal) ve mDNS:** Uygulama kurmadan, ağa bağlanınca açılan sayfa ve deprem.local adıyla erişim.'),
   M('**ESP8266 web sunucusunun ayrıntılı kullanımı:** Aynı anda erişim noktası ve istasyon modu, JSON tabanlı bir API ve tarayıcıda çizilen canlı grafikler, EEPROM’da kalıcı ayarlar ve NTP ile gerçek saat.'),
@@ -272,11 +275,6 @@ const govde = [
   P('Seri üretimde geliştirme kartı yerine doğrudan ESP modülü ve MEMS sensör içeren tek bir baskılı devre kartı kullanılarak, breadboard ve kablo masrafı da ortadan kalkacağı için birim maliyetin önemli ölçüde düşeceği öngörülmektedir. Elektrik tüketimi bir USB şarj adaptörüyle karşılanabilecek düzeydedir.'),
   H1('7. İş Fikri: SarsıntıBekçisi'),
   P('Projeden doğan iş fikri “SarsıntıBekçisi”, evler ve binalar için düşük maliyetli bir sarsıntı dedektörü ile bu cihazlardan toplanan veriye dayalı hizmetlerden oluşur. İş modeli Osterwalder ve Pigneur’un dokuz bloklu kanvasıyla [7] bir sonraki sayfada özetlenmiştir (Şekil 11). Gelir; cihaz satışı, aylık premium abonelik (aile grubu bildirimi, SMS veya arama ile uyarı, geçmiş raporlar), kurumlara çoklu cihaz yönetim paneli lisansı ve anonimleştirilmiş toplu veri raporlarından elde edilir.'),
-  H2('7.1 Hedef kitle'),
-  P('İş modelinin merkezinde hedef kitle bulunmaktadır. Hedef kitle, ihtiyacın en yoğun olduğu gruptan başlayarak şöyle belirlenmiştir:'),
-  M('**Birincil hedef kitle – deprem riski yüksek illerdeki aileler:** Özellikle evinde yaşlı, engelli ya da küçük çocuk bulunan aileler ile bu kişilerden uzakta yaşayan yakınları. Bu grubun iki temel ihtiyacı vardır: sarsıntıyı gece bile hemen fark etmek ve yakınının evinde ne olduğunu anında öğrenmek. Ürünün sesli alarmı ve Telegram bildirimi doğrudan bu ihtiyaçlara cevap verir; düşük fiyatı ve uygulama gerektirmeyen kurulumu bu grubun alım kararını kolaylaştırır.'),
-  M('**Apartman ve site yönetimleri:** Her binaya bir dedektör yerleştirip yöneticinin tüm binaları tek panelden izlemesi; sakinlere toplu bildirim.'),
-
 ];
 
 // ---------- is modeli (yatay sayfa) ----------
@@ -285,6 +283,11 @@ const yatay = [
 ];
 
 const son = [
+  H2('7.1 Hedef kitle'),
+  P('İş modelinin merkezinde hedef kitle bulunmaktadır. Hedef kitle, ihtiyacın en yoğun olduğu gruptan başlayarak şöyle belirlenmiştir:'),
+  M('**Birincil hedef kitle – deprem riski yüksek illerdeki aileler:** Özellikle evinde yaşlı, engelli ya da küçük çocuk bulunan aileler ile bu kişilerden uzakta yaşayan yakınları. Bu grubun iki temel ihtiyacı vardır: sarsıntıyı gece bile hemen fark etmek ve yakınının evinde ne olduğunu anında öğrenmek. Ürünün sesli alarmı ve Telegram bildirimi doğrudan bu ihtiyaçlara cevap verir; düşük fiyatı ve uygulama gerektirmeyen kurulumu bu grubun alım kararını kolaylaştırır.'),
+  M('**Apartman ve site yönetimleri:** Her binaya bir dedektör yerleştirip yöneticinin tüm binaları tek panelden izlemesi; sakinlere toplu bildirim.'),
+
   M('**Okullar, yurtlar ve hastaneler:** Kalabalık binalarda sarsıntının herkesçe aynı anda fark edilmesi ve tahliyenin hızlanması.'),
   M('**Küçük işletmeler ve atölyeler:** Röle ile makine, ocak ya da gaz vanasının sarsıntıda otomatik kapatılması.'),
   M('**Veri müşterileri:** Sigorta şirketleri, belediyeler ve araştırmacılar için anonim sarsıntı ve bina titreşimi raporları.'),

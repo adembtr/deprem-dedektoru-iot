@@ -447,7 +447,7 @@ function tgGoster(j){if(j.tg==null)return;const r=$('tgRozet'),y=$('tgYazi'),b=j
  const d=[['kapalı','kapali',TG_ACIKLAMA],
   ['internet yok','bekle','Anahtar kayıtlı. Kart internete bağlanınca (yukarıdaki WiFi kutusu) bot çalışmaya başlar.'],
   ['/start bekleniyor','bekle','Telegram\'da '+b+' botunu açıp <b>/start</b> yazın.'],
-  ['bağlı','','Deprem olunca '+b+' telefonunuza yazar. Telegram komutları: /durum /sustur /test /sim'],
+  ['bağlı','','Deprem olunca '+b+' telefonunuza yazar. Telegram komutları: /durum /gecmis /grafik /sustur /test /sim'],
   ['anahtar hatalı','kapali','Bot anahtarı geçersiz. BotFather\'ın verdiği anahtarı tekrar girin.'],
   ['bağlantı yok','bekle','Telegram\'a ulaşılamadı (internet var mı?). Kendisi tekrar deniyor.']][j.tg]||[];
  r.textContent=d[0]||'-';r.className='rozet '+(d[1]||'');y.innerHTML=d[2]||''}

@@ -97,6 +97,11 @@ uint32_t adayBas = 0;
 float adayPga = 0, olayPga = 0;
 float Exx = 0, Eyy = 0, Ezz = 0, Exy = 0, frekToplam = 0;
 int frekSay = 0;
+// Telegram grafigi icin titresim izi: her 100 ms'nin en yuksek titresimi (mg), son 15 sn
+const int IZ_MAX = 150;
+uint16_t iz[IZ_MAX];
+uint32_t izSay = 0, izZaman = 0;
+uint16_t izTepe = 0;
 
 // Kalibrasyon (arka planda, 2 sn)
 int kalibreKalan = 0, kn = 0;
@@ -131,7 +136,9 @@ int64_t  tgOfset = 0;                  // okunan son mesaj + 1
 bool     tgTanindi = false, tgSelam = false;
 uint32_t tgSonYoklama = 0, tgHataZamani = 0;
 uint8_t  tgHataSay = 0;
-String   tgKuyruk[4];                  // gonderilecek mesajlar
+const uint8_t TG_KUYRUK = 6;
+String   tgKuyruk[TG_KUYRUK];          // gonderilecek mesajlar (basta \x01 = HTML tablo, \x02 = grafik resmi)
+int      tgSonKod = 0;                 // son istegin HTTP kodu
 uint8_t  tgKuyrukSay = 0;
 BearSSL::WiFiClientSecure tgIstemci;
 HTTPClient tgHttp;
@@ -506,6 +513,9 @@ void algila(uint32_t simdi) {
   float anlik = sqrtf(dx * dx + dy * dy + dz * dz);
   titresim = titresim * 0.85f + anlik * 0.15f;
   siddetTepe = max(titresim, siddetTepe * 0.995f);
+  uint16_t mg = (uint16_t)min(titresim * 1000.0f, 60000.0f);   // Telegram grafigi icin iz
+  if (mg > izTepe) izTepe = mg;
+  if (simdi - izZaman >= 100) { iz[izSay % IZ_MAX] = izTepe; izSay++; izTepe = 0; izZaman = simdi; }
 
   // Hareket yonu: son ~0.5 sn'nin kovaryansindan baskin eksen
   Sxx = Sxx * 0.98f + dx * dx * 0.02f;
@@ -929,11 +939,64 @@ String sureYazi(uint32_t sn) {
 
 void tgYaz(const String &m) {  // mesaji kuyruga koy (gonderme tgDongu'de, ses/isik akisi bozulmasin)
   if (!tg.token[0] || !tg.sohbet) return;
-  if (tgKuyrukSay == 4) {
-    for (int i = 1; i < 4; i++) tgKuyruk[i - 1] = tgKuyruk[i];
-    tgKuyrukSay = 3;
+  if (tgKuyrukSay == TG_KUYRUK) {
+    for (int i = 1; i < TG_KUYRUK; i++) tgKuyruk[i - 1] = tgKuyruk[i];
+    tgKuyrukSay = TG_KUYRUK - 1;
   }
   tgKuyruk[tgKuyrukSay++] = m;
+}
+void tgYazTablo(const String &m) { tgYaz(String('\x01') + m); }  // HTML: <pre> ile hizali tablo
+
+void urlEkle(String &u, const char *s) {  // adrese yazi ekle (%XX kodlamasi)
+  static const char hx[] = "0123456789ABCDEF";
+  for (; *s; s++) {
+    uint8_t c = *s;
+    if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') u += (char)c;
+    else { u += '%'; u += hx[c >> 4]; u += hx[c & 15]; }
+  }
+}
+
+// Titresim grafigi: resmi QuickChart.io cizer, Telegram resmi bu adresten kendisi indirir (karta yuk binmez)
+void tgGrafik(uint32_t sureMs, const String &baslik) {  // son sureMs'nin grafigi
+  uint32_t n32 = min((uint32_t)IZ_MAX, min(izSay, sureMs / 100 + 1));
+  int n = (int)n32;
+  if (n < 2) return;
+  int grup = (n + 59) / 60;            // en fazla 60 nokta
+  String veri, etiket, esikV;
+  int nokta = 0;
+  int esikMg = (int)(esik * 1000 + 0.5f);
+  for (int i = 0; i < n; i += grup) {
+    uint16_t m = 0;
+    for (int k = i; k < min(n, i + grup); k++) m = max(m, iz[(izSay - n + k) % IZ_MAX]);
+    if (nokta++) { veri += ','; etiket += ','; esikV += ','; }
+    veri += (int)m;
+    etiket += String(i / 10.0f, 1);
+    esikV += esikMg;
+  }
+  String c = F("{type:'line',data:{labels:[");
+  c += etiket;
+  c += F("],datasets:[{label:'Titreşim (mg)',data:[");
+  c += veri;
+  c += F("],borderColor:'#d32f2f',backgroundColor:'rgba(211,47,47,0.25)',pointRadius:0,borderWidth:2},{label:'Alarm eşiği',data:[");
+  c += esikV;
+  c += F("],borderColor:'#f9a825',borderDash:[6,4],fill:false,pointRadius:0,borderWidth:2}]},options:{title:{display:true,text:'");
+  c += baslik;
+  c += F("'},scales:{xAxes:[{scaleLabel:{display:true,labelString:'saniye'}}],yAxes:[{ticks:{beginAtZero:true},scaleLabel:{display:true,labelString:'mg'}}]}}}");
+  String u = F("https://quickchart.io/chart?w=640&h=320&bkg=white&c=");
+  urlEkle(u, c.c_str());
+  tgYaz(String('\x02') + u + '\x03' + baslik);
+}
+
+String olayZaman(const Olay &o) {  // olay ne zaman oldu: saat biliniyorsa SS:DD, yoksa "x dk once"
+  uint32_t once = (millis() - o.bas) / 1000;
+  time_t t = time(nullptr);
+  if (t > 1700000000) {
+    time_t ot = t - once;
+    char b[8];
+    strftime(b, sizeof(b), "%H:%M", localtime(&ot));
+    return String(b);
+  }
+  return sureYazi(once) + F(" önce");
 }
 
 void tgOlay(const Olay &o) {
@@ -943,17 +1006,21 @@ void tgOlay(const Olay &o) {
     m += F("🚨 DEPREM ALGILANDI!\nBaşlangıç ivmesi: "); m += String(o.pga, 3); m += F(" g\n");
     m += saatYazi();
     m += F("Alarmı susturmak için: /sustur");
-  } else if (o.tur == 0) {
+  } else if (o.tur == 0) {           // rapor tablosu + titresim grafigi
     int s = mmiHesap(o.pga);
-    m += F("✅ Sarsıntı durdu.\nSüre: "); m += String(o.sure / 1000.0f, 1);
-    m += F(" sn\nEn yüksek ivme: "); m += String(o.pga, 3);
-    m += F(" g\nTahmini şiddet: MMI "); m += MMI_ROMA[s]; m += F(" ("); m += MMI_AD[s];
-    m += F(")\nYön: "); m += yonYazi(o.yon);
-    if (o.frek > 0) { m += F(", "); m += String(o.frek, 1); m += F(" Hz"); }
-    m += '\n';
+    m += F("✅ <b>Sarsıntı durdu</b>\n<pre>");
+    m += F("Süre       "); m += String(o.sure / 1000.0f, 1); m += F(" sn\n");
+    m += F("En yüksek  "); m += String(o.pga, 3); m += F(" g\n");
+    m += F("Şiddet     MMI "); m += MMI_ROMA[s]; m += F(" ("); m += MMI_AD[s]; m += F(")\n");
+    m += F("Yön        "); m += yonYazi(o.yon); m += '\n';
+    if (o.frek > 0) { m += F("Frekans    "); m += String(o.frek, 1); m += F(" Hz\n"); }
+    m += F("Dikey pay  %"); m += String(o.dikey, 0); m += F("</pre>\n");
     m += saatYazi();
     if (alarmSureSn) { m += F("Uyarı ışığı "); m += alarmSureSn; m += F(" sn yanacak."); }
     else m += F("Uyarı ışığı butona basılana kadar yanacak.");
+    tgYazTablo(m);
+    tgGrafik(o.sure + 1500, String(F("Sarsıntı #")) + (unsigned long)o.no + F(": en yüksek ") + String(o.pga, 3) + F(" g"));
+    return;
   } else if (o.tur == 1) {
     m += F("⚠️ Cihaz düşüyor olabilir (serbest düşüş).");
   } else {
@@ -1002,7 +1069,7 @@ String tgIstek(const String &yontem, const String &govde) {
   String yanit;
   int kod = -1;
   tgHttp.setReuse(true);
-  tgHttp.setTimeout(5000);
+  tgHttp.setTimeout(yontem.startsWith(F("sendPhoto")) ? 12000 : 5000);  // resmi Telegram once indirir
   if (tgHttp.begin(tgIstemci, url)) {
     if (govde.length()) {
       tgHttp.addHeader(F("Content-Type"), F("application/json"));
@@ -1011,12 +1078,16 @@ String tgIstek(const String &yontem, const String &govde) {
       kod = tgHttp.GET();
     }
     if (kod == 200) yanit = tgHttp.getString();
+    else if (kod > 0) tgHttp.getString();   // govdeyi oku, baglanti tekrar kullanilabilsin
     tgHttp.end();
   }
   if (ESP.getFreeHeap() < 9000) tgIstemci.stop();  // bellek azsa baglantiyi birak
+  tgSonKod = kod;
   if (kod == 200) {
     tgHataSay = 0;
     if (tgTanindi) tgDurum = tg.sohbet ? 3 : 2;
+  } else if (kod == 400) {             // istek reddedildi (or. grafik indirilemedi): mesaj atlanir
+    Serial.println(F("# Telegram istegi reddedildi (400)"));
   } else if (kod == 401 || kod == 404) {
     tgDurum = 4;
     Serial.println(F("# Telegram: bot anahtari gecersiz"));
@@ -1044,7 +1115,7 @@ String jsonMetin(const String &j, const char *anahtar) {
   return j.substring(i, k);
 }
 
-const char TG_YARDIM[] PROGMEM = "/durum - sistemin durumu\n/sustur - alarmı sustur / ışığı kapat\n/test - sesi dene\n/sim - deprem simülasyonu";
+const char TG_YARDIM[] PROGMEM = "/durum - sistemin durumu (tablo)\n/gecmis - son sarsıntılar (tablo)\n/grafik - son 15 sn titreşim grafiği\n/sustur - alarmı sustur / ışığı kapat\n/test - sesi dene\n/sim - deprem simülasyonu";
 
 void tgYokla() {  // bota gelen mesajlari oku (komutlar)
   String y = tgIstek(String(F("getUpdates?limit=1&timeout=0&offset=")) + sayiYazi(tgOfset), String());
@@ -1079,14 +1150,32 @@ void tgYokla() {  // bota gelen mesajlari oku (komutlar)
     simBaslat(8);
     tgYaz(F("🧪 8 saniyelik deprem simülasyonu başladı."));
   } else if (metin.startsWith(F("/durum"))) {
-    String m = F("📊 Durum: ");
-    m += alarm ? F("DEPREM SÜRÜYOR") : uyari ? F("sarsıntı durdu, uyarı ışığı yanıyor") : F("sakin");
-    m += F("\nAnlık titreşim: "); m += String(titresim, 3);
-    m += F(" g\nAlarm eşiği: "); m += String(esik, 3);
-    m += F(" g\nSensör sıcaklığı: "); m += String(sicaklik, 1);
-    m += F(" °C\nÇalışma süresi: "); m += sureYazi(millis() / 1000);
-    m += F("\nSayfa: http://deprem.local/ ("); m += WiFi.localIP().toString(); m += ')';
-    tgYaz(m);
+    String m = F("📊 <b>Durum</b>\n<pre>");
+    m += F("Durum      "); m += alarm ? F("DEPREM SÜRÜYOR") : uyari ? F("sarsıntı durdu, ışık yanıyor") : F("sakin"); m += '\n';
+    m += F("Titreşim   "); m += String(titresim, 3); m += F(" g\n");
+    m += F("Eşik       "); m += String(esik, 3); m += F(" g\n");
+    m += F("Sıcaklık   "); m += String(sicaklik, 1); m += F(" °C\n");
+    m += F("Çalışma    "); m += sureYazi(millis() / 1000); m += F("</pre>\n");
+    m += F("Sayfa: http://deprem.local/ ("); m += WiFi.localIP().toString(); m += ')';
+    tgYazTablo(m);
+  } else if (metin.startsWith(F("/gecmis"))) {
+    String m = F("📋 <b>Son sarsıntılar</b>\n<pre>No  Ne zaman   Süre   g      MMI\n");
+    int ilk = max(1, olaySay - OLAY_MAX + 1), yazilan = 0;
+    for (int no = olaySay; no >= ilk && yazilan < 8; no--) {
+      const Olay &o = olaylar[(no - 1) % OLAY_MAX];
+      if (o.tur != 0) continue;
+      yazilan++;
+      char b[72];
+      snprintf(b, sizeof(b), "%-3u %-10s %4.1fs %5.3f %s%s\n", (unsigned)o.no, olayZaman(o).c_str(),
+               o.sure / 1000.0f, o.pga, MMI_ROMA[mmiHesap(o.pga)], o.sim ? " sim" : "");
+      m += b;
+    }
+    if (!yazilan) m += F("(henüz sarsıntı yok)\n");
+    m += F("</pre>");
+    tgYazTablo(m);
+  } else if (metin.startsWith(F("/grafik"))) {
+    if (izSay < 2) tgYaz(F("Henüz yeterli veri yok."));
+    else tgGrafik(15000, String(F("Son 15 saniye (şu an ")) + String(titresim, 3) + F(" g)"));
   } else {
     tgYaz(String(F("Komutlar:\n")) + FPSTR(TG_YARDIM));
   }
@@ -1108,12 +1197,28 @@ void tgDongu() {
     return;
   }
   if (tg.sohbet && tgKuyrukSay) {      // sirada mesaj var: gonder
+    const String &q = tgKuyruk[0];
     String g = F("{\"chat_id\":");
     g += sayiYazi(tg.sohbet);
-    g += F(",\"text\":\"");
-    jsonYazi(g, tgKuyruk[0].c_str());
-    g += F("\"}");
-    if (tgIstek(F("sendMessage"), g).length()) {
+    String yontem;
+    if (q[0] == '\x02') {               // grafik resmi
+      int ay = q.indexOf('\x03');
+      g += F(",\"photo\":\"");
+      jsonYazi(g, q.substring(1, ay).c_str());
+      g += F("\",\"caption\":\"");
+      jsonYazi(g, q.substring(ay + 1).c_str());
+      g += '"';
+      yontem = F("sendPhoto");
+    } else {                           // yazi (\x01 ile baslarsa HTML tablo)
+      bool html = q[0] == '\x01';
+      g += F(",\"text\":\"");
+      jsonYazi(g, q.c_str() + (html ? 1 : 0));
+      g += '"';
+      if (html) g += F(",\"parse_mode\":\"HTML\"");
+      yontem = F("sendMessage");
+    }
+    g += '}';
+    if (tgIstek(yontem, g).length() || tgSonKod == 400) {
       for (int i = 1; i < tgKuyrukSay; i++) tgKuyruk[i - 1] = tgKuyruk[i];
       tgKuyrukSay--;
     }
