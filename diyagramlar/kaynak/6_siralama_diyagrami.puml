@@ -1,0 +1,34 @@
+@startuml
+!include ortak.iuml
+skinparam ParticipantPadding 12
+participant "MPU6050" as S
+participant "Algılama\n(algila)" as A
+participant "Alarm\nçıkışları" as C
+participant "Olay günlüğü\n(olayKaydet)" as O
+participant "Telegram istemcisi\n(tgDongu)" as T
+participant "Telegram\nBot API" as API
+actor "Kullanıcı\n(telefon)" as U
+loop her 10 ms (100 Hz)
+  A -> S : ivme ve jiroskop oku (I²C)
+  S --> A : ax, ay, az, gx, gy, gz
+  A -> A : filtre, titreşim, süre puanı
+end
+A -> C : alarm başlat (puan ≥ 200)
+activate C
+C -> C : siren + yanıp sönen LED
+A -> O : olay 5 "deprem başladı"
+O -> T : mesajı kuyruğa koy
+T -> API : sendMessage (HTTPS)
+API -> U : "DEPREM ALGILANDI!"
+U -> API : /sustur
+T -> API : getUpdates (4 sn'de bir)
+API --> T : "/sustur"
+T -> C : susturVeyaKapat()
+deactivate C
+T -> API : sendMessage "Alarm susturuldu"
+... sarsıntı biter (0,5 sn eşik aşılmaz) ...
+A -> O : olay 0 (süre, PGA, MMI, yön, frekans)
+O -> T : rapor mesajını kuyruğa koy
+T -> API : sendMessage
+API -> U : "Sarsıntı durdu" raporu
+@enduml

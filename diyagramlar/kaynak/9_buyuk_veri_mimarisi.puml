@@ -1,0 +1,22 @@
+@startuml
+!include ortak.iuml
+!pragma layout smetana
+
+rectangle "Uç katman\nbinlerce dedektör\n(ESP8266/ESP32)\n1 Hz özet + olayda\n100 Hz ham veri" as EDGE #EEF4FB
+queue "MQTT broker\nkümesi\n(EMQX)" as MQ
+queue "Apache Kafka\n(dayanıklı olay akışı)" as K
+rectangle "Akış işleme\nApache Flink\n(saniyelik pencereler)" as F
+database "Zaman serisi DB\nTimescaleDB\n+ PostGIS" as TS
+database "Veri gölü\nMinIO/S3\nParquet arşivi" as DL
+rectangle "Toplu analiz ve ML\nApache Spark\n(MLlib)" as SP
+rectangle "Uygulamalar\nGrafana, sarsıntı haritası,\nTelegram/SMS, AFAD API" as UI #EEF4FB
+EDGE --> MQ : MQTT + TLS
+MQ --> K
+K --> F : gerçek zamanlı
+K --> DL : ham arşiv
+F --> TS : bölge özetleri
+F --> UI : anlık uyarı
+DL --> SP
+SP --> TS : bina profili,\nrisk puanı
+TS --> UI
+@enduml

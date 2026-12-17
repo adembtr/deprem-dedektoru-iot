@@ -1,0 +1,35 @@
+@startuml
+!include ortak.iuml
+!pragma layout smetana
+left to right direction
+actor "Kullanıcı\n(ev sahibi)" as K
+actor "Uzaktaki kullanıcı\n(Telegram)" as T
+rectangle "Deprem Dedektörü (NodeMCU + MPU6050)" {
+  usecase "Sarsıntıyı algıla" as UC1
+  usecase "Sesli ve ışıklı\nalarm ver" as UC2
+  usecase "Telegram bildirimi\ngönder" as UC3
+  usecase "Canlı grafiği ve\nsensör durumunu izle" as UC4
+  usecase "Alarmı sustur /\nuyarı ışığını kapat" as UC5
+  usecase "Ayarları değiştir\n(eşik, ses, süre)" as UC6
+  usecase "Sensörü kalibre et" as UC7
+  usecase "Olay günlüğünü\nincele" as UC8
+  usecase "Deprem simülasyonu\nbaşlat" as UC9
+  usecase "WiFi ağına ve\nTelegram botuna bağla" as UC10
+  usecase "Durum sorgula\n(/durum)" as UC11
+}
+actor "MPU6050\nivme sensörü" as S
+K -- UC4
+K -- UC5
+K -- UC6
+K -- UC7
+K -- UC8
+K -- UC9
+K -- UC10
+UC1 -- S
+UC1 ..> UC2 : <<include>>
+UC3 ..> UC1 : <<extend>>\n(bot bağlıysa)
+T -- UC3
+T -- UC5
+T -- UC9
+T -- UC11
+@enduml

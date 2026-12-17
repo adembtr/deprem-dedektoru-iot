@@ -1,0 +1,20 @@
+@startuml
+!include ortak.iuml
+!pragma layout smetana
+state "KALİBRASYON" as Kal : 2 sn hareketsiz ölçüm\ntaban ivme ve jiroskop sıfırı
+state "SAKİN" as Sakin : taban ivme yavaşça güncellenir\nyeşil durum
+state "DEPREM" as Deprem {
+  state "Alarm çalıyor" as Cal : siren + hızlı yanıp sönen LED\nses şiddete göre değişir
+  state "Susturuldu" as Sus : ses kapalı\nLED yanıp sönmeye devam eder
+  [*] --> Cal
+  Cal --> Sus : buton / web / Telegram /sustur
+}
+state "SARSINTI DURDU\n(uyarı)" as Durdu : ses kesilir\nLED ayarlanan süre yanıp söner
+[*] --> Kal : açılış
+Kal --> Sakin : ölçüm bitti
+Sakin --> Deprem : puan ≥ 200\n(≈ 0,2 sn eşik üstü)\n/ olay kaydı + Telegram
+Deprem --> Durdu : 0,5 sn eşik aşılmadı\n/ süre, PGA, MMI, yön raporu
+Durdu --> Deprem : yeni sarsıntı
+Durdu --> Sakin : süre doldu veya buton\n/ olay kaydı
+Sakin --> Kal : butona 2 sn basılı\nveya web "Kalibre et"
+@enduml

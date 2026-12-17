@@ -1,0 +1,26 @@
+@startuml
+!include ortak.iuml
+start
+:Sensörü ve WiFi'yi başlat\n2 sn kalibrasyon (taban ivme b);
+repeat :MPU6050'den ivme oku (her 10 ms);
+  if (Okuma geçerli mi?\n(sıfır, sıcaklık sıçraması, parazit)) then (evet)
+    :Ortanca-3 filtresi\n(tek örnekli parazitleri atar);
+    :Taban ivmeyi çıkar: d = a − b;
+    :titreşim = 0,85·titreşim + 0,15·|d|;
+    if (titreşim > eşik (0,02 g)?) then (evet)
+      :puan = puan + 10;
+    else (hayır)
+      :puan = puan − 5;
+    endif
+    if (Alarm yok ve puan ≥ 200?) then (evet)
+      #FFD9D9:ALARM: siren + LED\nolay kaydı, Telegram mesajı;
+    endif
+    if (Alarm var ve 0,5 sn eşik aşılmadı?) then (evet)
+      #DDF2DD:Sarsıntı durdu\nsüre, PGA, MMI, yön, frekans hesapla\nolay kaydı, Telegram raporu;
+    endif
+    :Sakinse taban ivmeyi yavaşça güncelle;
+  else (hayır)
+    :Hata sayacını artır\n(20 hatada sensörü yeniden kur);
+  endif
+repeat while (cihaz çalışıyor)
+@enduml

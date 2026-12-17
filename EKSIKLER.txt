@@ -1,0 +1,22 @@
+Rapor eksikleri (Word dosyasında SARI işaretli yerler)
+
+1. Kapak: TAMAM (isimler, numaralar, hoca yazıldı).
+2. Telegram: kartı WiFi'ye bağla, botu kur, gerçek mesajı dene. Sohbetin ekran
+   görüntüsünü Şekil 9'a koy; Tablo 6'daki "Telegram" satırına sonucu yaz.
+   Dikkat: Telegram isteği sırasında alarm sesi/ışığı takılıyor mu, ona da bak.
+3. Cihazın kutu/maket içindeki fotoğrafı: Şekil 10.
+4. Ev WiFi'si + http://deprem.local denemesi (Tablo 6'da sarı satır); Özet ve
+   Sonuç'taki sarı notlar testler bitince silinir.
+5. Şekil 7 (web arayüzü) şu an örnek veriyle; kart takılıyken gerçek ekran görüntüsü alınabilir.
+6. Masayı sallayarak gerçek sarsıntı testi (sessiz değil, siren çalar).
+7. Rapor 17 sayfa: Adem kararı, böyle kalıyor.
+8. Hoca Fritzing dosyası isterse: Fritzing kurulup devre orada yeniden çizilir
+   (şu anki çizimler: diyagramlar/3_devre_semasi.png ve 4_breadboard.png).
+
+Dosyalar
+- Deprem_Dedektoru_Proje_Raporu.docx : düzenlenebilir rapor (Word)
+- Deprem_Dedektoru_Proje_Raporu.pdf  : aynı raporun PDF'i (Word'de değişiklik yapınca PDF'i yeniden kaydet)
+- diyagramlar/                       : tüm şekiller (PNG), kaynak/ altında çizim dosyaları (PlantUML, SVG)
+- kod/deprem_wifi/                   : kartın kodu (Arduino IDE ile açılır; sayfa.h = web sayfası)
+- kod/Deprem.html                    : kabloyla bağlanınca Chrome'da açılan sayfa
+  (Kod Proje/deprem_wifi içinde değişirse buraya yeniden kopyalanır.)

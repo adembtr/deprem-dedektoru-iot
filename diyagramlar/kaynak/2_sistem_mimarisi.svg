@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="940" viewBox="0 0 1600 940" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3A4A5C"/></marker></defs>
+<rect width="1600" height="940" fill="#fff"/>
+<g font-size="17" fill="#1E2A36">
+<!-- NodeMCU -->
+<rect x="340" y="40" width="660" height="790" rx="14" fill="#F4F8FC" stroke="#2F5D8A" stroke-width="3"/>
+<text x="670" y="78" text-anchor="middle" font-size="21" font-weight="bold">NodeMCU v3 – ESP8266EX (160 MHz, WiFi 2,4 GHz)</text>
+<text x="670" y="102" text-anchor="middle" font-size="14" fill="#4A5A6A">Gömülü yazılım: Arduino C++ (tek döngü, 10 ms örnekleme)</text>
+<g stroke="#2F5D8A" stroke-width="2" fill="#fff">
+<rect x="370" y="125" width="280" height="100" rx="8"/><rect x="690" y="125" width="280" height="100" rx="8"/>
+<rect x="370" y="265" width="280" height="100" rx="8"/><rect x="690" y="265" width="280" height="100" rx="8"/>
+<rect x="370" y="405" width="280" height="100" rx="8"/><rect x="690" y="405" width="280" height="100" rx="8"/>
+<rect x="370" y="545" width="280" height="100" rx="8"/><rect x="690" y="545" width="280" height="100" rx="8"/>
+<rect x="370" y="690" width="600" height="110" rx="8" fill="#E8F0F9"/>
+</g>
+<g text-anchor="middle">
+<text x="510" y="160" font-weight="bold">Sensör okuma</text><text x="510" y="185" font-size="14">100 Hz, hatalı okuma ayıklama</text><text x="510" y="205" font-size="14">ortanca-3 filtresi</text>
+<text x="830" y="160" font-weight="bold">Algılama</text><text x="830" y="185" font-size="14">eşik + süre puanı</text><text x="830" y="205" font-size="14">PGA, MMI, yön, frekans</text>
+<text x="510" y="300" font-weight="bold">Alarm çıkışları</text><text x="510" y="325" font-size="14">8 ses tipi, ses seviyesi</text><text x="510" y="345" font-size="14">yanıp sönen LED, buton</text>
+<text x="830" y="300" font-weight="bold">Olay günlüğü ve ayarlar</text><text x="830" y="325" font-size="14">son 30 olay (RAM)</text><text x="830" y="345" font-size="14">eşik, ses, WiFi, bot (EEPROM)</text>
+<text x="510" y="440" font-weight="bold">DNS + mDNS</text><text x="510" y="465" font-size="14">captive portal (her ad → kart)</text><text x="510" y="485" font-size="14">deprem.local</text>
+<text x="830" y="440" font-weight="bold">Web sunucu</text><text x="830" y="465" font-size="14">HTTP :80, canlı grafik sayfası</text><text x="830" y="485" font-size="14">JSON uçları: /veri /durum /ayar</text>
+<text x="510" y="580" font-weight="bold">USB seri protokol</text><text x="510" y="605" font-size="14">115200 baud, 20 Hz veri</text><text x="510" y="625" font-size="14">tek harfli komutlar</text>
+<text x="830" y="580" font-weight="bold">Telegram istemcisi</text><text x="830" y="605" font-size="14">HTTPS (BearSSL), bildirim</text><text x="830" y="625" font-size="14">/durum /sustur /test /sim</text>
+<text x="670" y="730" font-weight="bold">WiFi radyo (AP + istasyon aynı anda)</text>
+<text x="670" y="757" font-size="14">Erişim noktası: açık “Deprem” ağı, 192.168.4.1, en çok 8 cihaz</text>
+<text x="670" y="780" font-size="14">İstasyon (isteğe bağlı): ev/okul WiFi'si → internet, Telegram, NTP saati</text>
+</g>
+<g stroke="#3A4A5C" stroke-width="2.5" fill="none" marker-end="url(#ok)">
+<path d="M650,175 L686,175"/><path d="M760,225 L600,262"/><path d="M830,225 L830,261"/>
+</g>
+<!-- sol: donanim -->
+<g stroke="#B7862B" stroke-width="2" fill="#FFF8E6">
+<rect x="30" y="120" width="250" height="125" rx="10"/><rect x="30" y="345" width="250" height="125" rx="10"/><rect x="30" y="610" width="250" height="125" rx="10"/>
+</g>
+<g text-anchor="middle">
+<text x="155" y="155" font-weight="bold">MPU6050 (GY-521)</text><text x="155" y="182" font-size="14">3 eksen ivme (±8 g)</text><text x="155" y="202" font-size="14">3 eksen jiroskop, sıcaklık</text><text x="155" y="222" font-size="14">I²C adres 0x68</text>
+<text x="155" y="380" font-weight="bold">Çıkış ve giriş</text><text x="155" y="407" font-size="14">aktif buzzer (2N2222 ile)</text><text x="155" y="427" font-size="14">kırmızı LED (+ yeşil, isteğe bağlı)</text><text x="155" y="447" font-size="14">buton (sustur / kalibre)</text>
+<text x="155" y="645" font-weight="bold">PC (USB kablo)</text><text x="155" y="672" font-size="14">Chrome/Edge Web Serial</text><text x="155" y="692" font-size="14">Deprem.html veya</text><text x="155" y="712" font-size="14">deprem.localhost</text>
+</g>
+<g stroke="#3A4A5C" stroke-width="2.5" fill="none">
+<path d="M280,182 L366,175" marker-end="url(#ok)"/>
+<path d="M370,315 L284,400" marker-end="url(#ok)"/>
+<path d="M370,595 L284,660" marker-start="url(#ok)" marker-end="url(#ok)"/>
+</g>
+<g font-size="14" fill="#3A4A5C"><text x="290" y="160">I²C</text><text x="290" y="176">D1/D2</text><text x="286" y="300" font-size="13">GPIO</text><text x="286" y="316" font-size="13">D3,D5,D6</text><text x="215" y="590">USB seri</text></g>
+<!-- sag: erisim -->
+<rect x="1080" y="140" width="490" height="120" rx="10" fill="#EEF4FB" stroke="#2F5D8A" stroke-width="2"/>
+<text x="1325" y="178" text-anchor="middle" font-weight="bold">Telefon / bilgisayar tarayıcısı</text>
+<text x="1325" y="205" text-anchor="middle" font-size="14">“Deprem” ağına bağlanınca sayfa kendiliğinden açılır</text>
+<text x="1325" y="228" text-anchor="middle" font-size="14">veya http://192.168.4.1  ·  http://deprem.local</text>
+<path d="M970,455 C1030,455 1030,230 1076,215" stroke="#3A4A5C" stroke-width="2.5" fill="none" marker-start="url(#ok)" marker-end="url(#ok)"/>
+<text x="1042" y="320" font-size="14" fill="#3A4A5C">HTTP / JSON + DNS</text><text x="1042" y="338" font-size="14" fill="#3A4A5C">(yerel WiFi ağı)</text>
+<path d="M1060,420 h510 v360 h-510 z" fill="#F7F7F7" stroke="#7A8794" stroke-width="2" stroke-dasharray="10 6"/>
+<text x="1315" y="452" text-anchor="middle" font-size="19" font-weight="bold" fill="#4A5A6A">İNTERNET / BULUT</text>
+<rect x="1090" y="480" width="450" height="120" rx="10" fill="#fff" stroke="#2F5D8A" stroke-width="2"/>
+<text x="1315" y="518" text-anchor="middle" font-weight="bold">Telegram Bot API</text>
+<text x="1315" y="545" text-anchor="middle" font-size="14">api.telegram.org (HTTPS)</text>
+<text x="1315" y="568" text-anchor="middle" font-size="14">sendMessage · getUpdates · getMe</text>
+<rect x="1090" y="650" width="450" height="95" rx="10" fill="#fff" stroke="#2F5D8A" stroke-width="2"/>
+<text x="1315" y="688" text-anchor="middle" font-weight="bold">NTP saat sunucusu</text>
+<text x="1315" y="714" text-anchor="middle" font-size="14">mesajlara gerçek saat (UTC+3)</text>
+<path d="M970,595 C1020,595 1040,545 1086,540" stroke="#3A4A5C" stroke-width="2.5" fill="none" marker-start="url(#ok)" marker-end="url(#ok)"/>
+<path d="M970,620 C1030,640 1040,700 1086,697" stroke="#3A4A5C" stroke-width="2" stroke-dasharray="7 5" fill="none" marker-end="url(#ok)"/>
+<text x="1010" y="565" font-size="14" fill="#3A4A5C">HTTPS</text>
+<rect x="1150" y="830" width="330" height="90" rx="14" fill="#EEF4FB" stroke="#2F5D8A" stroke-width="2"/>
+<text x="1315" y="866" text-anchor="middle" font-weight="bold">Telegram uygulaması</text>
+<text x="1315" y="892" text-anchor="middle" font-size="14">telefonda bildirim + komut</text>
+<path d="M1315,600 L1315,646" stroke="#3A4A5C" stroke-width="0"/>
+<path d="M1560,540 C1600,600 1600,800 1484,860" stroke="#3A4A5C" stroke-width="2.5" fill="none" marker-start="url(#ok)" marker-end="url(#ok)"/>
+</g>
+</svg>
