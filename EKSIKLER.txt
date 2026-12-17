@@ -1,6 +1,7 @@
 Rapor eksikleri (Word dosyasında SARI işaretli yerler)
 
 1. Kapak: TAMAM (isimler, numaralar, hoca yazıldı).
+0. Yeni kod (tablo + grafik, /gecmis, /grafik) derlendi ama KARTA YÜKLENMEDİ: kart takılınca önce yükle.
 2. Telegram: kartı WiFi'ye bağla, botu kur, gerçek mesajı dene. Sohbetin ekran
    görüntüsünü Şekil 9'a koy; Tablo 6'daki "Telegram" satırına sonucu yaz.
    Dikkat: Telegram isteği sırasında alarm sesi/ışığı takılıyor mu, ona da bak.
