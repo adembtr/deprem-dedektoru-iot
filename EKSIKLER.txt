@@ -10,7 +10,7 @@ Rapor eksikleri (Word dosyasında SARI işaretli yerler)
    Sonuç'taki sarı notlar testler bitince silinir.
 5. Şekil 7 (web arayüzü) şu an örnek veriyle; kart takılıyken gerçek ekran görüntüsü alınabilir.
 6. Masayı sallayarak gerçek sarsıntı testi (sessiz değil, siren çalar).
-7. Rapor 17 sayfa: Adem kararı, böyle kalıyor.
+7. Rapor 19 sayfa (17'den; İçindekiler, geliştirme adımları, sorunlar tablosu eklendi). Fotoğraflar girince İçindekiler sayfa numaraları yeniden hesaplanır: diyagramlar/kaynak/toc_bul.py.
 8. Hoca Fritzing dosyası isterse: Fritzing kurulup devre orada yeniden çizilir
    (şu anki çizimler: diyagramlar/3_devre_semasi.png ve 4_breadboard.png).
 

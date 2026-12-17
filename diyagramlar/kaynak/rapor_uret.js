@@ -4,6 +4,7 @@ const path = require('path');
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, AlignmentType, HeadingLevel,
   WidthType, BorderStyle, ShadingType, PageOrientation, Footer, PageNumber, LevelFormat, PageBreak, VerticalAlign, LineRuleType,
+  Tab, TabStopType, LeaderType,
 } = require('docx');
 
 const KOK = '/home/adem/Desktop/school/Nesnelerin İnterneti ve Uygulamaları/Proje/our';
@@ -32,8 +33,9 @@ function kosu(metin, ek = {}) {
 }
 const P = (metin, o = {}) => new Paragraph({ children: kosu(metin, o.run || {}), alignment: o.hiza || AlignmentType.JUSTIFIED,
   spacing: { after: o.sonra ?? 100 }, keepNext: o.keepNext || false, indent: o.girinti });
-const H1 = t => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(t)] });
-const H2 = t => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(t)] });
+const basliklar = [];   // icindekiler icin: [duzey, baslik]
+const H1 = (t, icindekiler = true) => { if (icindekiler) basliklar.push([1, t]); return new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(t)] }); };
+const H2 = t => { basliklar.push([2, t]); return new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(t)] }); };
 const M = (metin, seviye = 0) => new Paragraph({ children: kosu(metin), numbering: { reference: 'madde', level: seviye },
   alignment: AlignmentType.JUSTIFIED, spacing: { after: 40 } });
 const N = (metin, ref = 'sira') => new Paragraph({ children: kosu(metin), numbering: { reference: ref, level: 0 },
@@ -75,7 +77,7 @@ function hucre(metin, gen, o = {}) {
     width: { size: gen, type: WidthType.DXA }, borders: kenarlar, verticalAlign: VerticalAlign.CENTER,
     shading: o.baslik ? { fill: 'DCE6F1', type: ShadingType.CLEAR, color: 'auto' } : (o.renk ? { fill: o.renk, type: ShadingType.CLEAR, color: 'auto' } : undefined),
     margins: { top: 40, bottom: 40, left: 80, right: 80 },
-    children: String(metin).split('\n').map(s => new Paragraph({ children: kosu(s, { size: 19, bold: o.baslik || o.kalin }),
+    children: String(metin).split('\n').map(s => new Paragraph({ children: kosu(s, { size: 19, ...((o.baslik || o.kalin) ? { bold: true } : {}) }),
       alignment: o.hiza || AlignmentType.LEFT, spacing: { after: 0 } })),
   });
 }
@@ -86,7 +88,8 @@ function tablo(yazi, basliklar, satirlar, genCm, o = {}) {
   const sat = [new TableRow({ tableHeader: true, children: basliklar.map((b, i) => hucre(b, gen[i], { baslik: true })) })];
   satirlar.forEach((r, ri) => sat.push(new TableRow({ cantSplit: true, children: r.map((c, i) => hucre(c, gen[i], {
     hiza: (o.sagHiza || []).includes(i) ? AlignmentType.RIGHT : AlignmentType.LEFT,
-    kalin: o.sonKalin && ri === satirlar.length - 1, renk: o.sonKalin && ri === satirlar.length - 1 ? 'F2F2F2' : undefined })) })));
+    kalin: o.sonKalin && ri === satirlar.length - 1,
+    renk: o.sonKalin && ri === satirlar.length - 1 ? 'F2F2F2' : (o.ilkVurgu && ri === 0 ? 'FDE9E7' : undefined) })) })));
   return [
     new Paragraph({ children: kosu(`**Tablo ${tabloNo}.** ${yazi}`, { size: 20 }), alignment: AlignmentType.CENTER, spacing: { before: 120, after: 60 }, keepNext: true }),
     new Table({ width: { size: top, type: WidthType.DXA }, columnWidths: gen, alignment: AlignmentType.CENTER, rows: sat }),
@@ -118,9 +121,10 @@ const kapak = [
 
 // ---------- govde ----------
 const govde = [
-  H1('Özet'),
+  H1('Özet', false),
   P('Bu projede, deprem riski yüksek bölgelerde ev ve küçük binalarda kullanılabilecek düşük maliyetli bir IoT sarsıntı dedektörü tasarlanmış ve gerçeklenmiştir. Sistem, NodeMCU v3 (ESP8266) geliştirme kartı ile MPU6050 ivme ve jiroskop sensöründen oluşur. Sensör saniyede 100 kez okunur; titreşim, yer çekimi bileşeninden arındırılarak bir eşik ve süre puanı yöntemiyle değerlendirilir. Yaklaşık 0,2 saniye süren bir sarsıntıda buzzer ve LED ile alarm verilir, sarsıntı bittiğinde süre, en yüksek ivme (PGA), tahmini Mercalli şiddeti (MMI), yön ve frekans içeren bir olay kaydı oluşturulur. Kart kendi WiFi ağını açarak internet olmadan da canlı grafik sunan bir web arayüzü yayınlar; ev ağına bağlandığında ise Telegram Bot API üzerinden telefona bildirim gönderir ve /durum, /sustur, /test, /sim komutlarıyla internet üzerinden kontrol edilir [[(gerçek botla uçtan uca test: eklenecek)]]. Parça maliyeti yaklaşık 656 TL’dir. Raporda donanım ve yazılım tasarımı UML diyagramlarıyla açıklanmış, test sonuçları, maliyet analizi, bir iş modeli kanvası ve büyük veri altyapısı önerisi sunulmuştur.'),
   P('**Anahtar kelimeler:** Nesnelerin interneti, ESP8266, MPU6050, sarsıntı algılama, Telegram botu, büyük veri.', { sonra: 200 }),
+  'ICINDEKILER',
 
   H1('1. Giriş'),
   P('Türkiye, nüfusunun büyük bölümü deprem tehlikesi yüksek bölgelerde yaşayan bir ülkedir. Deprem anında özellikle gece uyuyan, yaşlı, işitme güçlüğü olan ya da evde yalnız bulunan kişiler sarsıntıyı geç fark edebilir; uzakta yaşayan yakınları da ilk dakikalarda “evde ne oldu?” sorusuna cevap bulamaz. Bu projenin amacı, bulunduğu noktadaki güçlü sarsıntıyı yerinde algılayan, anında sesli ve ışıklı uyarı veren ve internet üzerinden bildirim gönderen, kurulumu kolay ve ucuz bir cihaz geliştirmektir.'),
@@ -176,7 +180,7 @@ const govde = [
 
   H1('4. Yazılım Tasarımı ve Gerçekleme'),
   H2('4.1 Geliştirme ortamı'),
-  P('Gömülü yazılım Arduino IDE 2.3 (arduino-cli) ve ESP8266 Arduino çekirdeği 3.1.2 ile C++ dilinde yazılmıştır. Yalnızca çekirdekle gelen kütüphaneler kullanılmıştır: Wire (I²C), EEPROM, ESP8266WiFi, ESP8266WebServer, DNSServer, ESP8266mDNS, WiFiClientSecure (BearSSL) ve ESP8266HTTPClient. Kaynak kod yaklaşık 1270 satırdır; web arayüzü (HTML, CSS ve JavaScript, yaklaşık 44 KB) programın içine gömülüdür. Derlenen program flash belleğin yaklaşık 496 KB’ını, değişkenler 80 KB RAM’in yaklaşık 36 KB’ını kullanır. TLS el sıkışmasını hızlandırmak için işlemci 160 MHz’de çalıştırılmıştır. Ana döngüde bekleme (delay) kullanılmaz: her 10 ms’de sensör okunur, ardından buton, çıkışlar, seri komutlar, web sunucu ve Telegram istemcisi sırayla işlenir. Tek istisna, birkaç saniye sürebilen Telegram HTTPS istekleridir (Bölüm 4.5).'),
+  P('Gömülü yazılım Arduino IDE 2.3 (arduino-cli) ve ESP8266 Arduino çekirdeği 3.1.2 ile C++ dilinde yazılmıştır. Yalnızca çekirdekle gelen kütüphaneler kullanılmıştır: Wire (I²C), EEPROM, ESP8266WiFi, ESP8266WebServer, DNSServer, ESP8266mDNS, WiFiClientSecure (BearSSL) ve ESP8266HTTPClient. Kaynak kod yaklaşık 1380 satırdır; web arayüzü (HTML, CSS ve JavaScript, yaklaşık 44 KB) programın içine gömülüdür. Derlenen program flash belleğin yaklaşık 499 KB’ını, değişkenler 80 KB RAM’in yaklaşık 36 KB’ını kullanır. TLS el sıkışmasını hızlandırmak için işlemci 160 MHz’de çalıştırılmıştır. Ana döngüde bekleme (delay) kullanılmaz: her 10 ms’de sensör okunur, ardından buton, çıkışlar, seri komutlar, web sunucu ve Telegram istemcisi sırayla işlenir. Tek istisna, birkaç saniye sürebilen Telegram HTTPS istekleridir (Bölüm 4.5).'),
   H2('4.2 Sarsıntı algılama algoritması'),
   P('Algoritmanın akışı Şekil 5’teki UML aktivite diyagramında verilmiştir. Temel adımlar şunlardır:'),
   N('**Hatalı okumaların ayıklanması:** Testlerde buzzer çalarken oluşan elektriksel parazitin I²C okumalarını bozduğu ve alarmın kendi kendini sürdürdüğü görülmüştür. Bu nedenle tamamı sıfır olan, sıcaklığı bir anda 4 °C’den fazla sıçrayan okumalar atılır; arka arkaya 20 hatalı okumada sensör yeniden ayarlanır. Tek örnekli sivrilikler 3 örneklik ortanca (medyan) filtresiyle temizlenir.'),
@@ -218,7 +222,7 @@ const govde = [
     ['/telegram', 'Telegram bot anahtarını kaydeder (boş gönderilirse siler)'],
   ], [5.6, 10.4]),
   H2('4.5 Telegram ile internet üzerinden kontrol'),
-  P('Cihazın internet üzerinden kontrolü, Telegram Bot API [17] ile sağlanır. Kullanıcı Telegram’da @BotFather ile bir bot oluşturur ve verdiği anahtarı web arayüzüne girer; anahtar kodda değil cihazın EEPROM belleğinde durur. Kart, api.telegram.org adresine doğrudan HTTPS (BearSSL) ile bağlanır: getMe ile anahtarı doğrular, getUpdates ile gelen mesajları birkaç saniyede bir yoklar, sendMessage ile mesaj gönderir. Bota ilk /start yazan kişi cihazın sahibi olarak kaydedilir; başka kişilerden gelen komutlar yok sayılır. Bildirimler bir kuyruğa konur ve döngüde sırayla gönderilir. Her HTTPS isteği eşzamanlıdır (en fazla 5 sn zaman aşımı); bu sırada sensör okumasının ve alarm sesinin ne kadar etkilendiği gerçek bot testinde ölçülecektir. Bağlantı hatasında bekleme süresi 10 sn’den 80 sn’ye kadar artırılır. Deprem anındaki mesaj akışı Şekil 8’deki sıralama diyagramında gösterilmiştir. Sarsıntı bitince rapor, Telegram’ın HTML biçimiyle hizalı bir tablo olarak gönderilir; ardından sarsıntının titreşim grafiği resim olarak gelir (sendPhoto). Kart her 100 ms’nin en yüksek titreşimini son 15 saniye için bellekte tutar ve grafiğe bunları koyar.'),
+  P('Cihazın internet üzerinden kontrolü, Telegram Bot API [17] ile sağlanır. Kullanıcı Telegram’da @BotFather ile bir bot oluşturur ve verdiği anahtarı web arayüzüne girer; anahtar kodda değil cihazın EEPROM belleğinde durur. Kart, api.telegram.org adresine doğrudan HTTPS (BearSSL) ile bağlanır: getMe ile anahtarı doğrular, getUpdates ile gelen mesajları birkaç saniyede bir yoklar, sendMessage ile mesaj gönderir. Bota ilk /start yazan kişi cihazın sahibi olarak kaydedilir; başka kişilerden gelen komutlar yok sayılır. Bildirimler bir kuyruğa konur ve döngüde sırayla gönderilir. Her HTTPS isteği eşzamanlıdır (en fazla 5 sn, resim gönderirken 12 sn zaman aşımı); bu sırada sensör okumasının ve alarm sesinin ne kadar etkilendiği gerçek bot testinde ölçülecektir. Bağlantı hatasında bekleme süresi 10 sn’den 80 sn’ye kadar artırılır. Deprem anındaki mesaj akışı Şekil 8’deki sıralama diyagramında gösterilmiştir. Sarsıntı bitince rapor, Telegram’ın HTML biçimiyle hizalı bir tablo olarak gönderilir; ardından sarsıntının titreşim grafiği resim olarak gelir (sendPhoto). Kart her 100 ms’nin en yüksek titreşimini son 15 saniye için bellekte tutar ve grafiğe bunları koyar.'),
   ...sekil('6_siralama_diyagrami.png', 14.5, 'UML sıralama diyagramı: sarsıntının algılanması, Telegram bildirimi ve uzaktan susturma.'),
   ...tablo('Telegram komutları ve otomatik mesajlar', ['Komut / olay', 'Cihazın yanıtı'], [
     ['/start', 'İlk yazan kişiyi sahip olarak kaydeder, komut listesini gönderir'],
@@ -232,15 +236,33 @@ const govde = [
   ], [4.6, 11.4]),
   ...yerTutucu('Telegram sohbetinin ekran görüntüsü (deprem bildirimi ve /durum yanıtı)'),
   H2('4.6 Derste gösterilenin dışında kullanılan platformlar'),
-  P('Derste NodeMCU ve Arduino IDE, Blynk/Arduino Cloud, App Inventor 2, NFC, Firebase, ThingSpeak, Postman ve Adafruit MQTT uygulamaları gösterilmiştir. Bu projede bunlara ek olarak şunlar kullanılmıştır:'),
-  M('**Telegram Bot API:** Ek bir kütüphane ya da aracı sunucu olmadan, ESP8266 üzerinde doğrudan TLS istemcisiyle bildirim ve uzaktan komut.'),
-  M('**QuickChart:** Sarsıntı grafiği kartta çizilmez; kart son saniyelerin ölçümlerini bir QuickChart adresine yazar, Telegram resmi bu adresten kendisi indirir. Kartın sınırlı belleği yorulmaz.'),
-  M('**Web Serial API:** Aynı web arayüzünün USB kablo üzerinden çalışması (tarayıcıdan seri port erişimi).'),
-  M('**DNS sunucusu (captive portal) ve mDNS:** Uygulama kurmadan, ağa bağlanınca açılan sayfa ve deprem.local adıyla erişim.'),
-  M('**ESP8266 web sunucusunun ayrıntılı kullanımı:** Aynı anda erişim noktası ve istasyon modu, JSON tabanlı bir API ve tarayıcıda çizilen canlı grafikler, EEPROM’da kalıcı ayarlar ve NTP ile gerçek saat.'),
+  P('Derste NodeMCU ve Arduino IDE, Blynk/Arduino Cloud, App Inventor 2, NFC, Firebase, ThingSpeak, Postman ve Adafruit MQTT uygulamaları gösterilmiştir. Bu projede bunlara ek olarak kullanılan platformlar ve özellikleri Tablo 6’da verilmiştir.'),
+  ...tablo('Derste gösterilenin dışında kullanılan platformlar', ['Platform', 'Amaç', 'Kullanılan özellikler'], [
+    ['**Telegram Bot API**', 'İnternet üzerinden bildirim ve kontrol', 'getMe, getUpdates, sendMessage ve sendPhoto; HTML biçimli tablolar; sahip kaydı. Ek kütüphane ya da aracı sunucu olmadan, ESP8266 üzerinde doğrudan TLS istemcisiyle.'],
+    ['**QuickChart**', 'Sarsıntı grafiği', 'Grafik kartta çizilmez; kart son saniyelerin ölçümlerini bir QuickChart adresine yazar, Telegram resmi bu adresten kendisi indirir. Kartın sınırlı belleği yorulmaz.'],
+    ['**Web Serial API**', 'USB kabloyla web arayüzü', 'Aynı arayüz Chrome/Edge’de seri porttan çalışır; bilgisayarın kendi internet bağlantısı kesilmez.'],
+    ['**DNS sunucusu (captive portal) ve mDNS**', 'Uygulama kurmadan erişim', '“Deprem” ağına bağlanınca sayfa kendiliğinden açılır; ev ağında deprem.local adıyla erişilir.'],
+    ['**ESP8266 web sunucusu**', 'Yerel arayüz ve API', 'Aynı anda erişim noktası ve istasyon modu, JSON tabanlı API, tarayıcıda çizilen canlı grafikler, EEPROM’da kalıcı ayarlar, NTP ile gerçek saat.'],
+  ], [3.6, 3.6, 8.8]),
 
-  H1('5. Testler ve Sonuçlar'),
-  P('Testler, cihaz masa üzerindeyken USB seri port üzerinden ölçüm alınarak ve kartın yerleşik deprem simülasyonu (X ekseninde 3 Hz, Y ekseninde 2 Hz, genliği artan salınım) kullanılarak yapılmıştır. Sonuçlar Tablo 6’da özetlenmiştir.'),
+  H1('5. Geliştirme Süreci ve Testler'),
+  H2('5.1 Geliştirme adımları'),
+  P('Sistem tek seferde değil, her aşaması ayrı ayrı denenerek kurulmuştur:'),
+  N('**Parça seçimi:** Gerekli parçalar elimizdeki eğitim kitlerinden seçildi; proje için yeni parça alınmadı.', 'sira3'),
+  N('**Devre kurulumu:** MPU6050, LED’ler, buton ve transistörlü buzzer devresi breadboard üzerinde adım adım kuruldu.', 'sira3'),
+  N('**Algılama algoritması:** Sensör ölçümleri seri port üzerinden bilgisayarda canlı grafikle izlendi; durgun gürültü ölçülerek eşik ve süre puanı belirlendi.', 'sira3'),
+  N('**Web arayüzü:** Önce kartın kendi “Deprem” WiFi ağı ve captive portal yapıldı; ardından USB kabloyla çalışan Web Serial sürümü ve ev ağına bağlanma (deprem.local) eklendi.', 'sira3'),
+  N('**Telegram:** Bildirim ve uzaktan komutlar eklendi; sarsıntı raporunun tablo ve grafik olarak gönderilmesi en son eklendi.', 'sira3'),
+  N('**Test ve belgeleme:** Bölüm 5.3’teki testler yapıldı; UML diyagramları PlantUML ile, devre çizimleri SVG olarak hazırlandı.', 'sira3'),
+  H2('5.2 Karşılaşılan sorunlar ve çözümler'),
+  P('Gerçekleme sırasında karşılaşılan başlıca sorunlar ve çözümleri Tablo 7’de verilmiştir.', { keepNext: true }),
+  ...tablo('Karşılaşılan sorunlar ve çözümleri', ['Sorun', 'Nedeni', 'Çözüm'], [
+    ['Alarm, sarsıntı bittikten sonra birkaç saniye daha sürüyordu', 'Buzzer öterken oluşan elektriksel parazit I²C okumalarını bozuyordu; bozuk değerler sarsıntı sanıldığı için alarm kendi sesiyle sürüyordu.', 'Bozuk okumalar ayıklandı ve 3 örneklik ortanca filtresi eklendi (Bölüm 4.2). Ses artık sarsıntı bitince yaklaşık 0,8 sn’de kesiliyor.'],
+    ['Bilgisayar “Deprem” ağına bağlanınca interneti kesiliyordu', 'Kartın erişim noktasında internet yoktur; bilgisayar aynı anda tek WiFi ağına bağlanabildiği için kendi ağından kopuyordu.', 'Arayüzün USB kabloyla çalışan Web Serial sürümü yapıldı; kart ayrıca ev ağına bağlanabilir hâle getirildi (deprem.local).'],
+    ['NodeMCU breadboard’a takılınca 5 V pinine ulaşılamıyordu', 'Kart geniş olduğu için breadboard’a yalnızca bir kenarından takılabildi; buzzer için gereken 5 V’u veren VU pini boşta kalan kenardaydı.', 'Kart, kullanılan D pinleri breadboard’a gelecek şekilde takıldı; VU pinine ayrı bir tel bağlanarak 5 V güç hattına alındı.'],
+  ], [4.0, 6.0, 6.0]),
+  H2('5.3 Test sonuçları'),
+  P('Testler, cihaz masa üzerindeyken USB seri port üzerinden ölçüm alınarak ve kartın yerleşik deprem simülasyonu (X ekseninde 3 Hz, Y ekseninde 2 Hz, genliği artan salınım) kullanılarak yapılmıştır. Sonuçlar Tablo 8’de özetlenmiştir.'),
   ...tablo('Test sonuçları', ['Test', 'Yöntem', 'Sonuç'], [
     ['Durgun gürültü', 'Cihaz hareketsizken 3 sn ölçüm', 'Titreşim en fazla 0,0025 g (eşik 0,02 g); yanlış alarm yok'],
     ['Buzzer paraziti', 'Buzzer %100 seste çalarken ölçüm', 'Düzeltme öncesi bozuk I²C okumaları alarmı kendiliğinden sürdürüyordu; ayıklama ve ortanca filtre sonrası titreşim en fazla 0,0031 g, alarm tetiklenmedi'],
@@ -257,7 +279,7 @@ const govde = [
   ...yerTutucu('Cihazın maket/kutu içindeki fotoğrafı'),
 
   H1('6. Maliyet Analizi'),
-  P('Projede kullanılan parçalar daha önce alınmış eğitim kitlerinden temin edildiği için proje için yeni harcama yapılmamıştır. Tablo 7’de, aynı parçaların piyasa maliyeti çevrimiçi bir elektronik satış sitesinin (Robotistan) 16.12.2026 tarihli liste fiyatlarıyla hesaplanmıştır.'),
+  P('Projede kullanılan parçalar daha önce alınmış eğitim kitlerinden temin edildiği için proje için yeni harcama yapılmamıştır. Tablo 9’da, aynı parçaların piyasa maliyeti çevrimiçi bir elektronik satış sitesinin (Robotistan) 16.12.2026 tarihli liste fiyatlarıyla hesaplanmıştır.'),
   ...tablo('Maliyet analizi (Robotistan liste fiyatları, 16.12.2026)', ['No', 'Bileşen', 'Adet', 'Birim fiyat (TL)', 'Tutar (TL)'], [
     ['1', 'NodeMCU V3 ESP8266 ESP-12E (CH340)', '1', '226,73', '226,73'],
     ['2', 'MPU6050 6 eksen ivme ve jiroskop sensörü (GY-521)', '1', '211,11', '211,11'],
@@ -284,13 +306,14 @@ const yatay = [
 
 const son = [
   H2('7.1 Hedef kitle'),
-  P('İş modelinin merkezinde hedef kitle bulunmaktadır. Hedef kitle, ihtiyacın en yoğun olduğu gruptan başlayarak şöyle belirlenmiştir:'),
-  M('**Birincil hedef kitle – deprem riski yüksek illerdeki aileler:** Özellikle evinde yaşlı, engelli ya da küçük çocuk bulunan aileler ile bu kişilerden uzakta yaşayan yakınları. Bu grubun iki temel ihtiyacı vardır: sarsıntıyı gece bile hemen fark etmek ve yakınının evinde ne olduğunu anında öğrenmek. Ürünün sesli alarmı ve Telegram bildirimi doğrudan bu ihtiyaçlara cevap verir; düşük fiyatı ve uygulama gerektirmeyen kurulumu bu grubun alım kararını kolaylaştırır.'),
-  M('**Apartman ve site yönetimleri:** Her binaya bir dedektör yerleştirip yöneticinin tüm binaları tek panelden izlemesi; sakinlere toplu bildirim.'),
-
-  M('**Okullar, yurtlar ve hastaneler:** Kalabalık binalarda sarsıntının herkesçe aynı anda fark edilmesi ve tahliyenin hızlanması.'),
-  M('**Küçük işletmeler ve atölyeler:** Röle ile makine, ocak ya da gaz vanasının sarsıntıda otomatik kapatılması.'),
-  M('**Veri müşterileri:** Sigorta şirketleri, belediyeler ve araştırmacılar için anonim sarsıntı ve bina titreşimi raporları.'),
+  P('İş modelinin merkezinde hedef kitle bulunmaktadır. Hedef kitle, ihtiyacın en yoğun olduğu gruptan başlayarak Tablo 10’daki gibi belirlenmiştir. Birincil hedef kitlenin iki temel ihtiyacı vardır: sarsıntıyı gece bile hemen fark etmek ve yakınının evinde ne olduğunu anında öğrenmek. Ürünün sesli alarmı ve Telegram bildirimi doğrudan bu ihtiyaçlara cevap verir; düşük fiyatı ve uygulama gerektirmeyen kurulumu bu grubun alım kararını kolaylaştırır.'),
+  ...tablo('Hedef kitle (birincil hedef kitle vurgulanmıştır)', ['Hedef kitle', 'Kimler?', 'İhtiyacı / ürünün faydası'], [
+    ['**1. Deprem riski yüksek illerdeki aileler (birincil)**', 'Evinde yaşlı, engelli ya da küçük çocuk bulunan aileler ve bu kişilerden uzakta yaşayan yakınları', 'Sarsıntıyı gece bile hemen fark etmek; yakınının evinde ne olduğunu telefondan anında öğrenmek'],
+    ['**2. Apartman ve site yönetimleri**', 'Yöneticiler ve bina sakinleri', 'Her binaya bir dedektör; tüm binaları tek panelden izleme ve sakinlere toplu bildirim'],
+    ['**3. Okullar, yurtlar ve hastaneler**', 'Kalabalık binaların yöneticileri', 'Sarsıntının herkesçe aynı anda fark edilmesi ve tahliyenin hızlanması'],
+    ['**4. Küçük işletmeler ve atölyeler**', 'Makine, ocak ya da gaz kullanan iş yerleri', 'Röle ile makine, ocak ya da gaz vanasının sarsıntıda otomatik kapatılması'],
+    ['**5. Veri müşterileri**', 'Sigorta şirketleri, belediyeler ve araştırmacılar', 'Anonim sarsıntı ve bina titreşimi raporları'],
+  ], [4.6, 5.4, 6.0], { ilkVurgu: true }),
   P('__Örnek kullanıcı (birincil hedef kitle):__ İstanbul’da çalışan 38 yaşındaki bir kullanıcının annesi İzmit’te yalnız yaşamaktadır. Gece meydana gelen bir sarsıntıda annesinin evindeki cihaz alarm çalarak onu uyandırır; aynı anda kullanıcının telefonuna “Deprem algılandı” mesajı ve ardından şiddet raporu gelir. Kullanıcı /durum komutuyla cihazın çalıştığını teyit eder ve annesini hemen arar.'),
   H1('8. Büyük Veri: Elde Edilebilecek Bilgiler ve Altyapı'),
   P('Tek bir dedektör yalnızca bulunduğu noktayı ölçer. Ancak iş modelindeki gibi on binlerce cihaz her saniye veri gönderdiğinde ortaya çıkan veri, büyük verinin hacim, hız ve çeşitlilik özelliklerini taşır. Bu bölümde, deprem tahmini gibi bilimsel olarak mümkün olmayan iddialardan kaçınılarak, bu veriden hayatı kolaylaştıracak hangi bilgilerin çıkarılabileceği ve bunun için gereken altyapı açıklanmıştır.'),
@@ -303,7 +326,7 @@ const son = [
   H2('8.2 Veri hacmi'),
   P('100.000 cihazın her biri saniyede bir kez yaklaşık 100 baytlık bir özet (titreşim, PGA, frekans, durum) gönderirse sistem saniyede yaklaşık 10 MB, günde yaklaşık 864 GB, ayda yaklaşık 26 TB veri alır. Deprem anında olay bölgesindeki cihazlar 100 Hz ham veri (6 eksen × 2 bayt × 100 = 1,2 KB/sn) gönderdiğinde, 50.000 cihaz için birkaç saniye içinde yaklaşık 60 MB/sn’lik ani bir yük oluşur. Bu hacim ve ani yük, tek bir sunucu ve klasik veritabanı yerine ölçeklenebilir bir büyük veri altyapısı gerektirir.'),
   H2('8.3 Önerilen altyapı ve gerekçeleri'),
-  P('Önerilen altyapı (Şekil 12), gerçek zamanlı bir hız katmanı ile geçmiş veriyi işleyen bir toplu işleme katmanını birleştiren Lambda mimarisine [8] dayanır. Her katmanda seçilen teknoloji ve gerekçesi Tablo 8’de verilmiştir; veri yoğun sistemlerin tasarım ilkeleri için [9] esas alınmıştır.'),
+  P('Önerilen altyapı (Şekil 12), gerçek zamanlı bir hız katmanı ile geçmiş veriyi işleyen bir toplu işleme katmanını birleştiren Lambda mimarisine [8] dayanır. Her katmanda seçilen teknoloji ve gerekçesi Tablo 11’de verilmiştir; veri yoğun sistemlerin tasarım ilkeleri için [9] esas alınmıştır.'),
 ];
 
 // sekil + tablo yan yana (buyuk veri)
@@ -374,6 +397,24 @@ const son2 = [
   ].map(k => new Paragraph({ children: kosu(k, { size: 20 }), numbering: { reference: 'kaynak', level: 0 }, alignment: AlignmentType.LEFT, spacing: { after: 50 } })),
 ];
 
+// ---------- icindekiler (sayfa numaralari ilk PDF'ten alinip icindekiler_sayfa.json'a yazilir) ----------
+const TOC_DOSYA = path.join(__dirname, 'icindekiler_sayfa.json');
+const tocSayfa = fs.existsSync(TOC_DOSYA) ? JSON.parse(fs.readFileSync(TOC_DOSYA, 'utf8')) : {};
+const METIN_GEN = 11906 - 2 * 1418;
+const icindekiler = [
+  new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun('İçindekiler')] }),
+  ...basliklar.map(([d, t]) => {
+    const o = { bold: d === 1, size: d === 1 ? 21 : 20 };
+    return new Paragraph({
+      tabStops: [{ type: TabStopType.RIGHT, position: METIN_GEN, leader: LeaderType.DOT }],
+      indent: { left: d === 1 ? 0 : 400 }, spacing: { before: d === 1 ? 60 : 0, after: 0, line: 240, lineRule: LineRuleType.AUTO },
+      children: [new TextRun({ text: t, ...o }), new TextRun({ children: [new Tab(), String(tocSayfa[t] ?? '0')], ...o })],
+    });
+  }),
+  SAYFA(),
+];
+govde.splice(govde.indexOf('ICINDEKILER'), 1, ...icindekiler);
+
 // ---------- belge ----------
 const sayfaNo = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], size: 20 })] })] });
 const dikey = { page: { size: { width: 11906, height: 16838 }, margin: { top: 1418, bottom: 1418, left: 1418, right: 1418 } } };
@@ -392,6 +433,7 @@ const doc = new Document({
     { reference: 'madde', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 567, hanging: 283 } } } }] },
     { reference: 'sira', levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 567, hanging: 340 } } } }] },
     { reference: 'sira2', levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 567, hanging: 340 } } } }] },
+    { reference: 'sira3', levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 567, hanging: 340 } } } }] },
     { reference: 'kaynak', levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '[%1]', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 567, hanging: 567 } } } }] },
   ] },
   sections: [
