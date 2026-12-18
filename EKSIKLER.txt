@@ -23,7 +23,9 @@ Dosyalar
   (Kod Proje/deprem_wifi içinde değişirse buraya yeniden kopyalanır.)
 
 --- 18.12.2026: Blynk + ThingSpeak eklendi (kodda; kartta henüz denenmedi) ---
-B1. Blynk Console: Adem giriş yapınca şablon "Deprem Dedektoru", 5 datastream (V0 titreşim double, V1 durum int 0-2,
+B1. [YAPILDI 18.12: şablon TMPL64ZHdV7H_, 5 datastream, 2 olay (deprem bildirimli, dakikada en çok 1), web panosu; sunucu sgp1; kodda]
+    Kalan: Adem Blynk Console > Devices > New Device > From template > "Deprem Dedektoru" ile cihazı oluşturup anahtarı sayfaya yapıştırır.
+    Eski not: Blynk Console: Adem giriş yapınca şablon "Deprem Dedektoru", 5 datastream (V0 titreşim double, V1 durum int 0-2,
     V2 sayaç int, V3 eşik double 0.005-0.2, V4 kontrol int 0-3), olaylar "deprem" (bildirimli) ve "sarsinti"; web panosu; cihaz.
     Şablon kimliği (TMPL...) koddaki BLYNK_TEMPLATE_ID'ye yazılıp yeniden derlenecek.
 B2. Blynk telefon panosu sadece telefondaki uygulamada (geliştirici modu) kurulur: Gauge V0, SuperChart V0+V2, Label V1,

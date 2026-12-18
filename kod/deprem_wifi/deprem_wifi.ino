@@ -33,7 +33,7 @@
 #include <ESP8266HTTPClient.h>
 #include <time.h>
 // Blynk (telefon uygulamasi). Sablon kimligi gizli degildir; cihaz anahtari (Auth Token) kodda degil, sayfadan girilir.
-#define BLYNK_TEMPLATE_ID   "TMPL_DOLDUR"
+#define BLYNK_TEMPLATE_ID   "TMPL64ZHdV7H_"
 #define BLYNK_TEMPLATE_NAME "Deprem Dedektoru"
 #define BLYNK_NO_BUILTIN                 // uygulama kartin pinlerine dogrudan dokunamasin
 #define BLYNK_NO_DEFAULT_BANNER
@@ -1381,7 +1381,7 @@ void blynkDongu() {
   if (staDurum != 2) { blDurum = 1; return; }  // internet yok
   uint32_t simdi = millis();
   if (!blBasladi) {
-    Blynk.config(bulut.blynk, "blynk.cloud", 80);
+    Blynk.config(bulut.blynk, "sgp1.blynk.cloud", 80);   // hesap Singapur bolgesinde (Blynk Console altindaki "Region: SGP1")
     Blynk.connect(0);                  // beklemeden "baglaniyor" durumuna al; baglanti asagida, araliklarla denenir
     blBasladi = true;
     blDeneme = simdi - 600000UL;
