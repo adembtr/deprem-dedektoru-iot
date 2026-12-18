@@ -34,12 +34,12 @@ code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #
 
 <div class="kutu uyari"><b>Durum:</b>
 <span class="etiket ok">DENENDİ</span> algılama, alarm, web sayfası, USB bağlantısı, olay günlüğü.
-<span class="etiket yeni">YENİ</span> <b>Blynk telefon uygulaması</b>, <b>ThingSpeak bulut veritabanı</b> ve <b>toplam sarsıntı sayacı</b> bugün koda eklendi. Kart takılınca denenecek; Telegram'ın gerçek bot testi de o zaman yapılacak. Sunumdan önce hepsini bir kez çalıştırıp görmemiz şart.</div>
+<span class="etiket yeni">YENİ</span> <b>Blynk telefon uygulaması</b>, <b>ThingSpeak bulut veritabanı</b> ve <b>toplam sarsıntı sayacı</b> bugün koda eklendi. Kart takılınca denenecek; Telegram'ın gerçek bot testi de o zaman yapılacak. Sunumdan önce hepsini bir kez çalıştırıp görmemiz şart. Blynk ücretsiz planında grafik (SuperChart) ve bildirim özellikleri hesap açılınca kontrol edilecek; grafik yoksa “grafik” sorusunu ThingSpeak ve web sayfası karşılar.</div>
 
 <div class="kutu ezber"><b>Önce bunu ezberleyin (30 saniye):</b><br>
 “Sensör saniyede <b>100 kez</b> ölçüyor, deprem kararını <b>kart kendisi</b> veriyor; internet olmasa da siren çalar.
 Veriler üç yere gidiyor: <b>Blynk</b> telefon uygulamasına (canlı değer, bildirim, sustur düğmesi, eşik ayarı),
-<b>ThingSpeak</b> bulut veritabanına (her dakika bir kayıt + her sarsıntı, süresiz saklanır, grafik ve CSV)
+<b>ThingSpeak</b> bulut veritabanına (her dakika bir kayıt + her sarsıntı, yıllarca saklanır, grafik ve CSV)
 ve <b>Telegram</b>'a (tablo ve grafikli rapor). Kaç kez alarm verdiği kartta sayılıyor ve buluta yazılıyor;
 elle saymaya gerek yok.”</div>
 
@@ -50,7 +50,7 @@ elle saymaya gerek yok.”</div>
 <tr><td>Kartın EEPROM'u</td><td>Eşik, ses, ışık süresi, <b>toplam sarsıntı sayısı</b>, WiFi ve anahtarlar</td><td>Değiştiğinde</td><td>Kalıcı (elektrik kesilse de)</td></tr>
 <tr><td>Web sayfası</td><td>Canlı grafik, 3 eksen grafiği, olay günlüğü tablosu</td><td>20 Hz</td><td>Sayfa açıkken; günlük <b>CSV</b> indirilir</td></tr>
 <tr><td><b>Blynk bulutu</b></td><td>V0 titreşim, V1 durum, V2 sayaç, V3 eşik; deprem bildirimleri</td><td>5 dk'da bir; deprem ve “canlı izle”de saniyede bir</td><td>Ücretsiz planda 1 hafta</td></tr>
-<tr><td><b>ThingSpeak</b></td><td>8 alanlı özet (aşağıda)</td><td>Dakikada bir; sarsıntı bitince hemen</td><td><b>Süresiz</b>; grafik + CSV</td></tr>
+<tr><td><b>ThingSpeak</b></td><td>8 alanlı özet (aşağıda)</td><td>Dakikada bir; sarsıntı bitince hemen</td><td><b>Yıllarca</b> (ücretsiz hesap aktif kaldıkça); grafik + CSV</td></tr>
 <tr><td>Telegram</td><td>Bildirim, rapor tablosu, titreşim grafiği</td><td>Olay olunca; komutlar 10 sn'de bir okunur</td><td>Sohbette kalır</td></tr>
 </table>
 
@@ -86,10 +86,10 @@ elle saymaya gerek yok.”</div>
 <p class="goster">Göster: Blynk'i aç, “Canlı izle”ye bas, masayı salla; gösterge ve grafik oynasın.</p></div>
 
 <div class="s"><p class="q">Değerleri depolayıp sunuyor musun? Veriler nerede tutuluyor?</p>
-<p>Evet, üç katmanda tutuluyor (yukarıdaki tablo): kartta (EEPROM'da sayaç ve ayarlar), <b>Blynk bulutunda</b> (son 1 hafta) ve <b>ThingSpeak bulut veritabanında</b> (süresiz). ThingSpeak'te her kayıt zaman damgalı bir satırdır; grafikle gösterilir, CSV olarak indirilir.</p></div>
+<p>Evet, üç katmanda tutuluyor (yukarıdaki tablo): kartta (EEPROM'da sayaç ve ayarlar), <b>Blynk bulutunda</b> (son 1 hafta) ve <b>ThingSpeak bulut veritabanında</b> (yıllarca). ThingSpeak'te her kayıt zaman damgalı bir satırdır; grafikle gösterilir, CSV olarak indirilir.</p></div>
 
 <div class="s"><p class="q">Bir ay çalıştırdın, ben görmek istersem görebilir miyim? Son ay kaç kere okudu?</p>
-<p>Evet, ThingSpeak'te. Dakikada bir kayıt düşer: bir ayda <b>~43.200 kayıt</b>. Grafikte tarih aralığı seçilir; “Export” ile CSV iner. Blynk'in ücretsiz planı yalnızca 1 hafta sakladığı için uzun süreli kayıt için ThingSpeak'i ekledik.</p>
+<p>Evet, ThingSpeak'te. Dakikada bir kayıt düşer: bir ayda <b>~43.200 kayıt</b>. Grafikte tarih aralığı seçilir; “Export” ile CSV iner. Blynk'in ücretsiz planı yalnızca 1 hafta sakladığı için uzun süreli kayıt için ThingSpeak'i ekledik. ThingSpeak'in ücretsiz hesabı yılda 3 milyon kayıt hakkı veriyor; biz yılda ~530 bin kullanıyoruz.</p>
 <p><b>Okuma sayısı:</b> saniyede 100 okuma → günde 8.640.000 → <b>ayda yaklaşık 259 milyon okuma</b>. Her dakikanın okuma sayısı field8'e yazılıyor, ayın toplamı bundan hesaplanır. Web sayfası da “açılıştan beri okuma” sayısını gösteriyor.</p></div>
 
 <div class="s"><p class="q">Kaç defa alarm verdi? <small>(fan projesindeki “kaç defa devreye girdi” sorusunun bizdeki karşılığı)</small></p>

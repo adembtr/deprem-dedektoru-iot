@@ -1367,7 +1367,8 @@ void blynkGonder(uint32_t simdi) {
   if (st != blSonDurum) { Blynk.virtualWrite(V1, st); blSonDurum = st; }
   if (sarsintiSay != blSonSay) { Blynk.virtualWrite(V2, sarsintiSay); blSonSay = sarsintiSay; }
   if (fabsf(esik - blSonEsik) > 0.0001f) { Blynk.virtualWrite(V3, esik); blSonEsik = esik; }
-  bool hizli = alarm || uyari || (int32_t)(canliBitis - simdi) > 0;
+  // saniyede bir yalniz deprem suresince, bittikten sonra 10 sn ve "canli izle"de (uyari isigi 10 dk yanabilir: aylik mesaj hakki biter)
+  bool hizli = alarm || (uyari && simdi - uyariBas < 10000) || (int32_t)(canliBitis - simdi) > 0;
   if ((hizli && simdi - sonV0 >= 1000) || simdi - sonV0 >= 300000UL) {
     Blynk.virtualWrite(V0, blTepe);    // aradaki en yuksek titresim (kisa darbeler kaybolmasin)
     blTepe = 0;
