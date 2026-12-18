@@ -17,14 +17,14 @@
 <text x="510" y="160" font-weight="bold">Sensör okuma</text><text x="510" y="185" font-size="14">100 Hz, hatalı okuma ayıklama</text><text x="510" y="205" font-size="14">ortanca-3 filtresi</text>
 <text x="830" y="160" font-weight="bold">Algılama</text><text x="830" y="185" font-size="14">eşik + süre puanı</text><text x="830" y="205" font-size="14">PGA, MMI, yön, frekans</text>
 <text x="510" y="300" font-weight="bold">Alarm çıkışları</text><text x="510" y="325" font-size="14">8 ses tipi, ses seviyesi</text><text x="510" y="345" font-size="14">yanıp sönen LED, buton</text>
-<text x="830" y="300" font-weight="bold">Olay günlüğü ve ayarlar</text><text x="830" y="325" font-size="14">son 30 olay (RAM)</text><text x="830" y="345" font-size="14">eşik, ses, WiFi, bot (EEPROM)</text>
+<text x="830" y="300" font-weight="bold">Olay günlüğü ve ayarlar</text><text x="830" y="325" font-size="14">son 30 olay (RAM)</text><text x="830" y="345" font-size="14">ayar, anahtar, sayaç (EEPROM)</text>
 <text x="510" y="440" font-weight="bold">DNS + mDNS</text><text x="510" y="465" font-size="14">captive portal (her ad → kart)</text><text x="510" y="485" font-size="14">deprem.local</text>
 <text x="830" y="440" font-weight="bold">Web sunucu</text><text x="830" y="465" font-size="14">HTTP :80, canlı grafik sayfası</text><text x="830" y="485" font-size="14">JSON uçları: /veri /durum /ayar</text>
 <text x="510" y="580" font-weight="bold">USB seri protokol</text><text x="510" y="605" font-size="14">115200 baud, 20 Hz veri</text><text x="510" y="625" font-size="14">tek harfli komutlar</text>
-<text x="830" y="580" font-weight="bold">Telegram istemcisi</text><text x="830" y="605" font-size="14">HTTPS (BearSSL), bildirim</text><text x="830" y="625" font-size="14">/durum /sustur /test /sim</text>
+<text x="830" y="580" font-weight="bold">İnternet istemcileri</text><text x="830" y="605" font-size="14">Telegram (HTTPS) · Blynk (TCP)</text><text x="830" y="625" font-size="14">ThingSpeak (HTTP, 1 dk özet)</text>
 <text x="670" y="730" font-weight="bold">WiFi radyo (AP + istasyon aynı anda)</text>
 <text x="670" y="757" font-size="14">Erişim noktası: açık “Deprem” ağı, 192.168.4.1, en çok 8 cihaz</text>
-<text x="670" y="780" font-size="14">İstasyon (isteğe bağlı): ev/okul WiFi'si → internet, Telegram, NTP saati</text>
+<text x="670" y="780" font-size="14">İstasyon (isteğe bağlı): ev/okul WiFi'si → internet (bulut servisleri, NTP)</text>
 </g>
 <g stroke="#3A4A5C" stroke-width="2.5" fill="none" marker-end="url(#ok)">
 <path d="M650,175 L686,175"/><path d="M760,225 L600,262"/><path d="M830,225 L830,261"/>
@@ -53,20 +53,22 @@
 <text x="1042" y="320" font-size="14" fill="#3A4A5C">HTTP / JSON + DNS</text><text x="1042" y="338" font-size="14" fill="#3A4A5C">(yerel WiFi ağı)</text>
 <path d="M1060,420 h510 v360 h-510 z" fill="#F7F7F7" stroke="#7A8794" stroke-width="2" stroke-dasharray="10 6"/>
 <text x="1315" y="452" text-anchor="middle" font-size="19" font-weight="bold" fill="#4A5A6A">İNTERNET / BULUT</text>
-<rect x="1090" y="480" width="450" height="120" rx="10" fill="#fff" stroke="#2F5D8A" stroke-width="2"/>
-<text x="1315" y="518" text-anchor="middle" font-weight="bold">Telegram Bot API</text>
-<text x="1315" y="545" text-anchor="middle" font-size="14">api.telegram.org (HTTPS)</text>
-<text x="1315" y="568" text-anchor="middle" font-size="14">sendMessage · getUpdates · getMe</text>
-<rect x="1090" y="650" width="450" height="95" rx="10" fill="#fff" stroke="#2F5D8A" stroke-width="2"/>
-<text x="1315" y="688" text-anchor="middle" font-weight="bold">NTP saat sunucusu</text>
-<text x="1315" y="714" text-anchor="middle" font-size="14">mesajlara gerçek saat (UTC+3)</text>
-<path d="M970,595 C1020,595 1040,545 1086,540" stroke="#3A4A5C" stroke-width="2.5" fill="none" marker-start="url(#ok)" marker-end="url(#ok)"/>
-<path d="M970,620 C1030,640 1040,700 1086,697" stroke="#3A4A5C" stroke-width="2" stroke-dasharray="7 5" fill="none" marker-end="url(#ok)"/>
-<text x="1010" y="565" font-size="14" fill="#3A4A5C">HTTPS</text>
-<rect x="1150" y="830" width="330" height="90" rx="14" fill="#EEF4FB" stroke="#2F5D8A" stroke-width="2"/>
-<text x="1315" y="866" text-anchor="middle" font-weight="bold">Telegram uygulaması</text>
-<text x="1315" y="892" text-anchor="middle" font-size="14">telefonda bildirim + komut</text>
-<path d="M1315,600 L1315,646" stroke="#3A4A5C" stroke-width="0"/>
-<path d="M1560,540 C1600,600 1600,800 1484,860" stroke="#3A4A5C" stroke-width="2.5" fill="none" marker-start="url(#ok)" marker-end="url(#ok)"/>
+<g stroke="#2F5D8A" stroke-width="2" fill="#fff">
+<rect x="1078" y="470" width="232" height="135" rx="10"/><rect x="1320" y="470" width="232" height="135" rx="10"/>
+<rect x="1078" y="620" width="232" height="145" rx="10" fill="#FFF8E6" stroke="#B7862B"/><rect x="1320" y="620" width="232" height="145" rx="10"/>
+</g>
+<g text-anchor="middle">
+<text x="1194" y="500" font-weight="bold">Telegram Bot API</text><text x="1194" y="525" font-size="14">api.telegram.org</text><text x="1194" y="546" font-size="14">bildirim, rapor tablosu,</text><text x="1194" y="567" font-size="14">grafik, uzaktan komut</text>
+<text x="1436" y="500" font-weight="bold">Blynk IoT bulutu</text><text x="1436" y="525" font-size="14">sgp1.blynk.cloud</text><text x="1436" y="546" font-size="14">V0–V4, deprem olayı,</text><text x="1436" y="567" font-size="14">bildirim, web panosu</text>
+<text x="1194" y="650" font-weight="bold">ThingSpeak</text><text x="1194" y="672" font-weight="bold" font-size="15">(bulut veritabanı)</text><text x="1194" y="697" font-size="14">8 alan, dakikada 1 kayıt</text><text x="1194" y="718" font-size="14">+ her sarsıntı; grafik,</text><text x="1194" y="739" font-size="14">CSV, uzun süreli saklama</text>
+<text x="1436" y="650" font-weight="bold">NTP saat sunucusu</text><text x="1436" y="675" font-size="14">olay ve mesajlara</text><text x="1436" y="696" font-size="14">gerçek saat (UTC+3)</text>
+</g>
+<path d="M970,595 C1010,595 1020,600 1056,600" stroke="#3A4A5C" stroke-width="3" fill="none" marker-start="url(#ok)" marker-end="url(#ok)"/>
+<g font-size="13" fill="#3A4A5C" text-anchor="middle"><text x="1030" y="628">HTTPS</text><text x="1030" y="644">TCP</text><text x="1030" y="660">HTTP</text><text x="1030" y="676">NTP</text></g>
+<rect x="1110" y="822" width="410" height="98" rx="14" fill="#EEF4FB" stroke="#2F5D8A" stroke-width="2"/>
+<text x="1315" y="852" text-anchor="middle" font-weight="bold">Telefon ve bilgisayar</text>
+<text x="1315" y="878" text-anchor="middle" font-size="14">Telegram + Blynk IoT uygulaması (bildirim,</text>
+<text x="1315" y="899" text-anchor="middle" font-size="14">gösterge, grafik, sustur) · ThingSpeak grafikleri</text>
+<path d="M1315,782 L1315,818" stroke="#3A4A5C" stroke-width="2.5" fill="none" marker-start="url(#ok)" marker-end="url(#ok)"/>
 </g>
 </svg>

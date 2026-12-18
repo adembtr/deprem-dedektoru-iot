@@ -123,7 +123,7 @@ elle saymaya gerek yok.”</div>
 <p>Tek cihazın verisi büyük veri <b>değil</b>: ThingSpeak'te ayda ~43 bin satır, birkaç MB. Büyük veri, iş modelindeki gibi <b>100.000 cihaz</b> olunca oluşur. Her cihaz saniyede 100 bayt gönderirse günde ~864 GB eder (raporda 8.2). Hacim, hız ve çeşitlilik bu durumda büyük veri tanımına uyar.</p></div>
 
 <div class="s"><p class="q">Big data'yı ne ile yapacaksın?</p>
-<p>Cihazlar → <b>MQTT</b> (EMQX) → <b>Kafka</b> (dayanıklı olay akışı) → <b>Flink</b> (saniyeler içinde anlık analiz: aynı bölgede çok cihaz sarsıldı mı?) ve <b>Spark</b> (arşivde toplu analiz, makine öğrenmesi) → <b>TimescaleDB + PostGIS</b> (güncel veri) ve <b>veri gölü / Parquet</b> (arşiv) → <b>Grafana</b>, sarsıntı haritası, bildirimler. Gerekçeler raporda Tablo 11'de. Çıkacak bilgiler: mahalle sarsıntı haritası, bina sağlığı karnesi, saniyeler önceden uyarı, yanlış alarm ayıklama, zemin etkisi haritası.</p></div>
+<p>Cihazlar → <b>MQTT</b> (EMQX) → <b>Kafka</b> (dayanıklı olay akışı) → <b>Flink</b> (saniyeler içinde anlık analiz: aynı bölgede çok cihaz sarsıldı mı?) ve <b>Spark</b> (arşivde toplu analiz, makine öğrenmesi) → <b>TimescaleDB + PostGIS</b> (güncel veri) ve <b>veri gölü / Parquet</b> (arşiv) → <b>Grafana</b>, sarsıntı haritası, bildirimler. Gerekçeler raporda Tablo 15'te. Çıkacak bilgiler: mahalle sarsıntı haritası, bina sağlığı karnesi, saniyeler önceden uyarı, yanlış alarm ayıklama, zemin etkisi haritası.</p></div>
 
 <div class="s"><p class="q">Platformları göreyim. <small>(“Firebase gördü bitti”: diğer grup Firebase'i gösterince yetti)</small></p>
 <p><b>Blynk</b> (uygulama + bulut), <b>ThingSpeak</b> (bulut veritabanı, grafik, CSV; derste gösterildi, biz daha ayrıntılı kullandık), <b>Telegram Bot API</b>, <b>QuickChart</b> (grafik resmi), <b>Web Serial</b> (USB ile sayfa), captive portal ve <b>mDNS</b> (deprem.local).</p>
@@ -141,7 +141,7 @@ elle saymaya gerek yok.”</div>
 <p><b>NodeMCU v3 (ESP8266):</b> 160 MHz, 80 KB RAM, 4 MB flash, 2,4 GHz WiFi. Aynı anda hem kendi ağını açıyor hem ev ağına bağlanıyor. Arduino IDE, C++. Kütüphaneler: Wire (I²C), EEPROM, ESP8266WiFi, WebServer, DNSServer, mDNS, BearSSL (TLS), HTTPClient, Blynk. Çizimler PlantUML ve SVG ile yapıldı.</p></div>
 
 <div class="s"><p class="q">Akım nerede? Ne kadar elektrik harcıyor? <small>(Ayman cevaplasın)</small></p>
-<p>Akım ölçmüyoruz; bizim ölçtüğümüz büyüklük <b>ivme / titreşim</b>. Devrede akımla ilgili tasarım kararı buzzer'da: ESP8266 pini yaklaşık 12 mA verebiliyor, buzzer'a daha fazlası gerekiyor. Bu yüzden 2N2222 transistörle 5 V'tan sürülüyor; 1 kΩ taban direnci pin akımını sınırlıyor. LED akımı (3,3 − 2) V / 220 Ω ≈ 6 mA. Tahmini tüketim ortalama ~80 mA × 5 V ≈ <b>0,4 W</b>, ayda yaklaşık 0,3 kWh (veri sayfası değerleriyle hesap, ölçülmedi).</p></div>
+<p>Akım ölçmüyoruz; bizim ölçtüğümüz büyüklük <b>ivme / titreşim</b>. Devrede akımla ilgili tasarım kararı buzzer'da: ESP8266 pini yaklaşık 12 mA verebiliyor, buzzer'a daha fazlası gerekiyor. Bu yüzden 2N2222 transistörle 5 V'tan sürülüyor; 1 kΩ taban direnci pin akımını sınırlıyor. LED akımı (3,3 − 2) V / 220 Ω ≈ 6 mA. Tahmini tüketim normalde ~90 mA × 5 V ≈ <b>0,45 W</b>, alarmda ~125 mA; ayda yaklaşık 0,3 kWh (veri sayfası değerleriyle hesap, ölçülmedi; raporda Bölüm 3.3, Tablo 4).</p></div>
 
 <div class="s"><p class="q">Gerçek hayatta nasıl kullanılır? Sensörleri nereye koyarsın?</p>
 <p>Cihaz masaya değil, <b>duvara ya da zemine vidayla sabitlenir</b>; yatak odası veya koridor olur. Prize adaptörle takılır, ev WiFi'si sayfadan bir kez girilir. Sabitlendikten sonra butona 2 sn basılıp kalibre edilir. Aile Blynk ya da Telegram'dan izler. Ürün aşamasında geliştirme kartı yerine ESP modülü ve sensör tek baskı devrede, plastik kutuda olur.</p></div>
@@ -152,8 +152,8 @@ elle saymaya gerek yok.”</div>
 <h2>4. Maliyet ve iş modeli soruları</h2>
 
 <div class="s"><p class="q">Maliyet ne, kaça satarsın?</p>
-<p><b>Prototip:</b> yaklaşık <b>656 TL</b> (raporda Tablo 9; en pahalıları NodeMCU 227 TL ve MPU6050 211 TL). Parçalar kitlerden geldiği için cebimizden para çıkmadı.</p>
-<p><b>Ürün olursa (tahmin, raporda fiyat yok):</b></p>
+<p><b>Prototip:</b> yaklaşık <b>656 TL</b> (raporda Tablo 13; en pahalıları NodeMCU 227 TL ve MPU6050 211 TL). Parçalar kitlerden geldiği için cebimizden para çıkmadı.</p>
+<p><b>Ürün olursa (tahmin; raporda Bölüm 7.2):</b></p>
 <ul>
 <li>Seri üretimde birim maliyet ~300–350 TL. Geliştirme kartı yerine ESP-12 modülü, tek baskı devre, kutu ve adaptör kullanılır; breadboard ve kablo masrafı kalkar.</li>
 <li>Satış fiyatı <b>~900 TL</b>.</li>
@@ -164,7 +164,7 @@ elle saymaya gerek yok.”</div>
 <div class="s"><p class="q">İş modeli kavramı nedir?</p>
 <p>Osterwalder ve Pigneur'un <b>İş Modeli Kanvası</b>: bir işin kime, hangi değeri, hangi kanallarla sunduğunu ve nasıl para kazandığını tek sayfada gösterir. <b>9 blok:</b> müşteri segmentleri, değer önerisi, kanallar, müşteri ilişkileri, gelir akışları, anahtar kaynaklar, anahtar faaliyetler, anahtar ortaklar, maliyet yapısı.</p></div>
 
-<div class="s"><p class="q">İş modelini göster. <small>(raporda Şekil 11 + hedef kitle tablosu Tablo 10)</small></p>
+<div class="s"><p class="q">İş modelini göster. <small>(raporda Şekil 10 + hedef kitle tablosu Tablo 14)</small></p>
 <table>
 <tr><th style="width:24%">Blok</th><th>SarsıntıBekçisi</th></tr>
 <tr><td><b>Müşteri segmentleri (hedef kitle)</b></td><td><b>Birincil:</b> deprem riski yüksek illerdeki aileler, özellikle evde yaşlı, engelli ya da küçük çocuk olanlar ve uzakta yaşayan yakınları. Diğerleri: site yönetimleri; okul, yurt ve hastaneler; küçük işletmeler; veri müşterileri (sigorta, belediye).</td></tr>

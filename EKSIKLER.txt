@@ -1,37 +1,43 @@
-Rapor eksikleri (Word dosyasında SARI işaretli yerler)
+Rapor durumu (18.12.2026): TAMAM, sarı yer kalmadı. 26 sayfa.
+Rapor bugün gönderildi; aşağıdakiler kart takılınca (sunumdan önce) yapılacak denemeler.
+Raporda bunlar "sunum öncesi yapılacak" diye yazılı; sonuç uydurulmadı.
 
-1. Kapak: TAMAM (isimler, numaralar, hoca yazıldı).
-0. Yeni kod (tablo + grafik, /gecmis, /grafik) derlendi ama KARTA YÜKLENMEDİ: kart takılınca önce yükle.
-2. Telegram: kartı WiFi'ye bağla, botu kur, gerçek mesajı dene. Sohbetin ekran
-   görüntüsünü Şekil 9'a koy; Tablo 6'daki "Telegram" satırına sonucu yaz.
-   Dikkat: Telegram isteği sırasında alarm sesi/ışığı takılıyor mu, ona da bak.
-3. Cihazın kutu/maket içindeki fotoğrafı: Şekil 10.
-4. Ev WiFi'si + http://deprem.local denemesi (Tablo 6'da sarı satır); Özet ve
-   Sonuç'taki sarı notlar testler bitince silinir.
-5. Şekil 7 (web arayüzü) şu an örnek veriyle; kart takılıyken gerçek ekran görüntüsü alınabilir.
-6. Masayı sallayarak gerçek sarsıntı testi (sessiz değil, siren çalar).
-7. Rapor 19 sayfa (17'den; İçindekiler, geliştirme adımları, sorunlar tablosu eklendi). Fotoğraflar girince İçindekiler sayfa numaraları yeniden hesaplanır: diyagramlar/kaynak/toc_bul.py.
-8. Hoca Fritzing dosyası isterse: Fritzing kurulup devre orada yeniden çizilir
-   (şu anki çizimler: diyagramlar/3_devre_semasi.png ve 4_breadboard.png).
+Rapora bu sürümde eklenenler
+- Bölüm 3: sensörün çalışma ilkesi (MEMS, dijital I²C), 3.3 güç tüketimi (Tablo 4, tahmin)
+- Bölüm 4.6 Blynk telefon uygulaması (Şekil 9 pano tasarımı, Tablo 7 sanal pinler)
+- Bölüm 4.7 ThingSpeak bulut veritabanı (Tablo 8 alanlar)
+- Bölüm 4.8 veri saklama / gönderme / sıkıştırma / elektrik kesintisi (Tablo 9)
+- Bölüm 4.9 platformlar (Blynk ve ThingSpeak: derste gösterilen, ayrıntılı kullanım)
+- Bölüm 7 iş modeli kavramı, 7.2 satış fiyatı (tahmin); Bölüm 8.2 "tek cihaz büyük veri değil"
+- Şekil 1 mimari ve Şekil 2 kullanım durumu çizimlerine Blynk + ThingSpeak eklendi
+- Telegram ekran görüntüsü ve cihaz fotoğrafı yer tutucuları kaldırıldı (çizimler yeterli)
+- Eski 19 sayfalık rapor: Proje/yedek/rapor_19sayfa/
+
+Kart takılınca (3 gün sonra) yapılacaklar
+1. Yeni kodu karta yükle (kod/deprem_wifi; Blynk + ThingSpeak dahil). Kod KARTA YÜKLENMEDİ.
+2. Kartı ev WiFi'sine bağla; http://deprem.local açılıyor mu bak.
+3. Telegram: botun anahtarını sayfaya gir, /start, /durum, sallayınca mesaj + rapor + grafik geliyor mu.
+   Telegram isteği sırasında alarm sesi/ışığı takılıyor mu, ona da bak.
+4. Blynk: Adem Blynk Console > Devices > New Device > From template > "Deprem Dedektoru" ile cihazı
+   oluşturur, cihaz anahtarını (Auth Token) sayfadaki "Bulut" kutusuna yapıştırır. Kod/GitHub'a girmez.
+   Telefon panosu Blynk uygulamasında (geliştirici modu): Gauge V0, SuperChart V0+V2, Label V1, Value V2,
+   Slider V3, 3 buton V4 (değer 1 Sustur, 2 Canlı izle, 3 Sesi dene; push).
+5. ThingSpeak: Adem giriş yapar; 8 alanlı özel kanal açılır (field1 en yüksek titreşim, field2 ortalama,
+   field3 sıcaklık, field4 durum, field5 sarsıntı sayısı, field6 PGA, field7 MMI, field8 okuma sayısı);
+   Write API Key sayfadaki "Bulut" kutusuna yapıştırılır.
+6. Test: Blynk bağlı mı, V0 gidiyor mu, sustur/eşik çalışıyor mu, ThingSpeak kayıt no artıyor mu,
+   Telegram ile birlikte bellek yetiyor mu. Masayı sallayarak gerçek sarsıntı (siren çalar).
+7. İstenirse: Şekil 7 (web arayüzü) için gerçek ekran görüntüsü; hoca Fritzing dosyası isterse devre
+   Fritzing'de yeniden çizilir (şu anki: diyagramlar/3_devre_semasi.png, 4_breadboard.png).
+
+Raporu yeniden üretmek için
+- diyagramlar/kaynak/rapor_uret.js (npm docx 9.17.0) → docx; LibreOffice ile PDF;
+  İçindekiler sayfa numaraları: diyagramlar/kaynak/toc_bul.py
 
 Dosyalar
 - Deprem_Dedektoru_Proje_Raporu.docx : düzenlenebilir rapor (Word)
-- Deprem_Dedektoru_Proje_Raporu.pdf  : aynı raporun PDF'i (Word'de değişiklik yapınca PDF'i yeniden kaydet)
+- Deprem_Dedektoru_Proje_Raporu.pdf  : aynı raporun PDF'i
+- Hoca_Sorulari_Hazirlik.pdf         : hocanın sorularına cevaplar (sunuma hazırlık)
 - diyagramlar/                       : tüm şekiller (PNG), kaynak/ altında çizim dosyaları (PlantUML, SVG)
 - kod/deprem_wifi/                   : kartın kodu (Arduino IDE ile açılır; sayfa.h = web sayfası)
 - kod/Deprem.html                    : kabloyla bağlanınca Chrome'da açılan sayfa
-  (Kod Proje/deprem_wifi içinde değişirse buraya yeniden kopyalanır.)
-
---- 18.12.2026: Blynk + ThingSpeak eklendi (kodda; kartta henüz denenmedi) ---
-B1. [YAPILDI 18.12: şablon TMPL64ZHdV7H_, 5 datastream, 2 olay (deprem bildirimli, dakikada en çok 1), web panosu; sunucu sgp1; kodda]
-    Kalan: Adem Blynk Console > Devices > New Device > From template > "Deprem Dedektoru" ile cihazı oluşturup anahtarı sayfaya yapıştırır.
-    Eski not: Blynk Console: Adem giriş yapınca şablon "Deprem Dedektoru", 5 datastream (V0 titreşim double, V1 durum int 0-2,
-    V2 sayaç int, V3 eşik double 0.005-0.2, V4 kontrol int 0-3), olaylar "deprem" (bildirimli) ve "sarsinti"; web panosu; cihaz.
-    Şablon kimliği (TMPL...) koddaki BLYNK_TEMPLATE_ID'ye yazılıp yeniden derlenecek.
-B2. Blynk telefon panosu sadece telefondaki uygulamada (geliştirici modu) kurulur: Gauge V0, SuperChart V0+V2, Label V1,
-    Value V2, Slider V3, 3 buton V4 (değer 1 Sustur, 2 Canlı izle, 3 Sesi dene; push).
-B3. ThingSpeak: Adem giriş yapınca 8 alanlı kanal (özel kalsın), Write API Key'i Adem sayfaya yapıştırır.
-B4. Cihaz anahtarı (Blynk Auth Token) ve ThingSpeak anahtarını Adem sayfadaki "Bulut" kutusuna girer; kod/GitHub'a girmez.
-B5. Test: Blynk bağlı mı, V0 gidiyor mu, sustur/eşik çalışıyor mu, ThingSpeak kayıt no artıyor mu, Telegram ile birlikte bellek yetiyor mu.
-B6. Rapor (test sonrası tek seferde): 4.1 kütüphane listesi (Blynk eklendi), 4.6 platform tablosu, Şekil 1 mimari, sonuçtaki
-    "ThingSpeak gelecek çalışma" cümlesi, test tablosu; Hoca_Sorulari_Hazirlik.pdf test sonucuna göre güncellenir.

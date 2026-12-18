@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7A8794"/></marker></defs>
+<rect width="1400" height="1000" fill="#fff"/>
+<!-- telefon -->
+<rect x="70" y="20" width="470" height="960" rx="48" fill="#1E2A36"/>
+<rect x="88" y="62" width="434" height="876" rx="20" fill="#F2F5F9"/>
+<rect x="255" y="36" width="100" height="12" rx="6" fill="#3A4A5C"/>
+<g font-size="16" fill="#1E2A36">
+<rect x="88" y="62" width="434" height="58" fill="#23C48E"/>
+<text x="110" y="99" font-size="20" font-weight="bold" fill="#fff">Deprem Dedektörü</text>
+<circle cx="480" cy="91" r="8" fill="#fff"/><text x="465" y="97" font-size="13" fill="#fff" text-anchor="end">çevrim içi</text>
+<!-- bildirim -->
+<rect x="100" y="132" width="410" height="62" rx="12" fill="#fff" stroke="#D9534F" stroke-width="2.5"/>
+<text x="118" y="158" font-weight="bold" fill="#D9534F">⚠ Deprem algılandı!</text>
+<text x="118" y="181" font-size="13" fill="#4A5A6A">Başlangıç ivmesi … g · kritik bildirim</text>
+<!-- gosterge -->
+<rect x="100" y="206" width="200" height="170" rx="12" fill="#fff" stroke="#C9D3DE"/>
+<text x="200" y="230" text-anchor="middle" font-size="14" fill="#4A5A6A">Titreşim (g)</text>
+<path d="M135,340 A65,65 0 0 1 265,340" fill="none" stroke="#E3E8EE" stroke-width="18"/>
+<path d="M135,340 A65,65 0 0 1 160,289" fill="none" stroke="#23C48E" stroke-width="18"/>
+<text x="200" y="335" text-anchor="middle" font-size="22" font-weight="bold">0,003</text>
+<text x="200" y="362" text-anchor="middle" font-size="12" fill="#7A8794">0 … 0,5</text>
+<!-- durum + sayac -->
+<rect x="310" y="206" width="200" height="80" rx="12" fill="#fff" stroke="#C9D3DE"/>
+<text x="410" y="230" text-anchor="middle" font-size="14" fill="#4A5A6A">Durum</text>
+<text x="410" y="266" text-anchor="middle" font-size="22" font-weight="bold" fill="#23C48E">SAKİN</text>
+<rect x="310" y="296" width="200" height="80" rx="12" fill="#fff" stroke="#C9D3DE"/>
+<text x="410" y="320" text-anchor="middle" font-size="14" fill="#4A5A6A">Toplam sarsıntı</text>
+<text x="410" y="358" text-anchor="middle" font-size="24" font-weight="bold">n</text>
+<!-- grafik -->
+<rect x="100" y="388" width="410" height="250" rx="12" fill="#fff" stroke="#C9D3DE"/>
+<text x="118" y="414" font-size="14" fill="#4A5A6A">Titreşim grafiği (geçmiş)</text>
+<g font-size="12" fill="#2F5D8A"><rect x="300" y="400" width="200" height="24" rx="12" fill="#EEF4FB"/>
+<text x="318" y="417">1sa</text><text x="358" y="417" font-weight="bold">6sa</text><text x="398" y="417">1g</text><text x="430" y="417">1hf</text><text x="466" y="417">1ay</text></g>
+<g stroke="#E3E8EE"><path d="M130,450 H495"/><path d="M130,500 H495"/><path d="M130,550 H495"/><path d="M130,600 H495"/></g>
+<path d="M130,600 H495 M130,445 V600" stroke="#9AA7B4" stroke-width="1.5" fill="none"/>
+<path d="M130,592 L180,590 L230,593 L280,589 L300,520 L312,470 L324,540 L336,588 L390,591 L440,590 L495,592" fill="none" stroke="#2F5D8A" stroke-width="2.5" stroke-dasharray="6 5"/>
+<text x="312" y="625" text-anchor="middle" font-size="11" fill="#7A8794">(temsilî eğri; gerçek veri cihazdan gelir)</text>
+<!-- kaydirici -->
+<rect x="100" y="650" width="410" height="92" rx="12" fill="#fff" stroke="#C9D3DE"/>
+<text x="118" y="676" font-size="14" fill="#4A5A6A">Eşik (set değeri)</text><text x="492" y="676" font-size="15" font-weight="bold" text-anchor="end">0,020 g</text>
+<path d="M125,712 H485" stroke="#E3E8EE" stroke-width="8" stroke-linecap="round"/>
+<path d="M125,712 H200" stroke="#23C48E" stroke-width="8" stroke-linecap="round"/><circle cx="200" cy="712" r="13" fill="#fff" stroke="#23C48E" stroke-width="3"/>
+<text x="125" y="735" font-size="11" fill="#7A8794">0,005</text><text x="485" y="735" font-size="11" fill="#7A8794" text-anchor="end">0,2</text>
+<!-- dugmeler -->
+<rect x="100" y="756" width="130" height="64" rx="12" fill="#D9534F"/><text x="165" y="795" text-anchor="middle" font-weight="bold" fill="#fff">SUSTUR</text>
+<rect x="240" y="756" width="130" height="64" rx="12" fill="#2F5D8A"/><text x="305" y="784" text-anchor="middle" font-weight="bold" fill="#fff" font-size="15">CANLI İZLE</text><text x="305" y="805" text-anchor="middle" fill="#fff" font-size="13">2 dk</text>
+<rect x="380" y="756" width="130" height="64" rx="12" fill="#7A8794"/><text x="445" y="795" text-anchor="middle" font-weight="bold" fill="#fff" font-size="15">SESİ DENE</text>
+<!-- olaylar -->
+<rect x="100" y="832" width="410" height="94" rx="12" fill="#fff" stroke="#C9D3DE"/>
+<text x="118" y="857" font-size="14" fill="#4A5A6A">Olay zaman çizelgesi</text>
+<text x="118" y="882" font-size="13">● Sarsıntı #n: süre, en yüksek ivme, MMI</text>
+<text x="118" y="905" font-size="13" fill="#D9534F">● Deprem algılandı (bildirim gönderildi)</text>
+</g>
+<!-- aciklamalar -->
+<g font-size="17" fill="#1E2A36">
+<text x="640" y="60" font-size="22" font-weight="bold" fill="#2F5D8A">Blynk IoT telefon uygulaması (pano tasarımı)</text>
+<text x="640" y="88" font-size="15" fill="#4A5A6A">Şablon: “Deprem Dedektoru” · sunucu sgp1.blynk.cloud · ücretsiz plan</text>
+<g stroke="#7A8794" stroke-width="1.8" fill="none" marker-end="url(#ok)">
+<path d="M690,163 H514"/><path d="M690,262 L600,291 H304"/><path d="M690,330 H514"/><path d="M690,470 H514"/><path d="M690,700 H514"/><path d="M690,788 H514"/><path d="M690,880 H514"/>
+</g>
+<text x="700" y="158" font-weight="bold">Bildirim (olay “deprem”, kritik)</text><text x="700" y="181" font-size="15" fill="#4A5A6A">sarsıntı başlayınca telefona anında; dakikada en çok 1</text>
+<text x="700" y="257" font-weight="bold">V0 · Titreşim göstergesi (g)</text><text x="700" y="280" font-size="15" fill="#4A5A6A">normalde 5 dk’da bir aradaki en yüksek değer,</text><text x="700" y="300" font-size="15" fill="#4A5A6A">deprem sırasında ve “canlı izle”de saniyede bir</text>
+<text x="700" y="335" font-weight="bold">V1 · Durum  ·  V2 · Toplam sarsıntı sayısı</text><text x="700" y="358" font-size="15" fill="#4A5A6A">0 sakin, 1 deprem, 2 sarsıntı durdu; sayaç EEPROM’da</text><text x="700" y="378" font-size="15" fill="#4A5A6A">saklanır, elektrik kesilse de sıfırlanmaz (yalnız değişince)</text>
+<text x="700" y="465" font-weight="bold">SuperChart · V0 (ve V2) geçmişi</text><text x="700" y="488" font-size="15" fill="#4A5A6A">Blynk sunucusu dakikalık ortalamayı saklar;</text><text x="700" y="508" font-size="15" fill="#4A5A6A">uzun dönem için ThingSpeak kanalı kullanılır</text>
+<text x="700" y="695" font-weight="bold">V3 · Eşik kaydırıcısı (set değeri)</text><text x="700" y="718" font-size="15" fill="#4A5A6A">0,005–0,2 g; değiştirilince kart EEPROM’a yazar</text>
+<text x="700" y="783" font-weight="bold">V4 · Düğmeler (anlık basma)</text><text x="700" y="806" font-size="15" fill="#4A5A6A">1 = sustur / ışığı kapat, 2 = 2 dk canlı izleme,</text><text x="700" y="826" font-size="15" fill="#4A5A6A">3 = sesi dene (0 değeri yok sayılır)</text>
+<text x="700" y="875" font-weight="bold">Olay “sarsinti” (zaman çizelgesi)</text><text x="700" y="898" font-size="15" fill="#4A5A6A">sarsıntı bitince süre, PGA ve MMI raporu</text>
+</g>
+</svg>

@@ -3,7 +3,8 @@
 Sakarya Üniversitesi · Nesnelerin İnterneti ve Uygulamaları dönem projesi
 
 NodeMCU (ESP8266) + MPU6050 ile sarsıntıyı algılayan; buzzer ve LED ile alarm veren, canlı web arayüzü sunan
-ve Telegram botu üzerinden bildirim gönderip komut alan IoT cihazı.
+ve Telegram botu üzerinden bildirim gönderip komut alan IoT cihazı. Telefon uygulaması Blynk IoT,
+bulut veritabanı ThingSpeak (dakikada bir özet kayıt; geçmiş grafik ve CSV).
 
 ## İçerik
 
@@ -24,4 +25,5 @@ ve Telegram botu üzerinden bildirim gönderip komut alan IoT cihazı.
 1. Arduino IDE'ye ESP8266 kart paketini kur, kart olarak **NodeMCU 1.0 (ESP-12E)** seç.
 2. `kod/deprem_wifi/deprem_wifi.ino` dosyasını aç ve karta yükle.
 3. Kartın açtığı **Deprem** WiFi ağına bağlan; sayfa kendiliğinden açılır (ya da `http://192.168.4.1`).
-4. WiFi şifresi ve Telegram bot anahtarı koda yazılmaz; sayfadan girilir ve kartın belleğinde saklanır.
+4. WiFi şifresi, Telegram bot anahtarı, Blynk cihaz anahtarı ve ThingSpeak yazma anahtarı koda yazılmaz;
+   sayfadan girilir ve kartın belleğinde saklanır.

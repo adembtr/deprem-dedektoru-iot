@@ -8,7 +8,9 @@
 > ve kırmızı LED yanıp sönüyor. Aynı anda Telegram botu telefona "Deprem algılandı" yazıyor.
 > Sarsıntı bitince süre, en yüksek ivme ve şiddeti tablo olarak, titreşimi de grafik olarak gönderiyor.
 > Telefondan /sustur ile alarm susturuluyor, /durum ile cihaz soruluyor. İnternet olmasa bile kart
-> kendi WiFi ağını açıyor; telefondan canlı grafik izlenebiliyor.
+> kendi WiFi ağını açıyor; telefondan canlı grafik izlenebiliyor. Telefon uygulamamız Blynk'te:
+> gösterge, geçmiş grafiği, sarsıntı sayacı, eşik ayarı ve sustur düğmesi. Veriler ThingSpeak bulut
+> veritabanında dakikada bir saklanıyor; bir ay sonra bile grafik ve tablo (CSV) olarak görülebiliyor.
 
 ## 2. Nasıl çalışıyor? (5 adım)
 
@@ -21,6 +23,8 @@
    ışık bir süre daha yanıp söner (artçı uyarısı).
 5. **Bildirim:** Kart internete (ev WiFi'si ya da telefon hotspot'u) bağlıysa Telegram'a yazar:
    başlangıçta uyarı, sonunda rapor tablosu + grafik.
+6. **Bulut:** Blynk uygulamasına anlık değer ve deprem bildirimi; ThingSpeak'e dakikada bir 8 alanlı özet
+   (en yüksek / ortalama titreşim, sıcaklık, durum, sarsıntı sayısı, PGA, MMI, okuma sayısı).
 
 ## 3. Parçalar
 
@@ -40,7 +44,8 @@
 3. Sallamayı bırakın → birkaç saniye içinde rapor tablosu ve grafik gelir.
 4. Telefondan `/durum` ve `/gecmis` yazın (cevap 10 saniyeye kadar sürebilir).
 5. Bilgisayarda / telefonda kartın sayfasını açıp canlı grafiği gösterin.
-6. Raporda devre şeması, maliyet tablosu, iş modeli kanvası ve büyük veri sayfalarını kısaca gösterin.
+6. Blynk uygulamasında göstergeyi, sayacı ve deprem bildirimini; ThingSpeak kanalında grafikleri gösterin.
+7. Raporda devre şeması, maliyet tablosu, iş modeli kanvası ve büyük veri sayfalarını kısaca gösterin.
 
 ## 5. Hocanın sorabileceği sorular
 
@@ -95,6 +100,31 @@
 - Tek cihaz; masanın sallanmasını da sarsıntı sayar (bunu demo için istedik, hassas ayarlandı).
 - Telegram'a mesaj giderken kart birkaç saniye meşgul olabilir.
 - Güvenlik: Telegram bağlantısında sertifika doğrulaması kapalı (okul projesi). Gerçek üründe açılmalı.
+
+## 5b. Uygulama ve bulut soruları (kısa cevaplar)
+
+Ayrıntılı cevaplar `Hoca_Sorulari_Hazirlik.pdf`'te; raporda Bölüm 4.6–4.8.
+
+- *Telefon uygulaması var mı?* Var: Blynk IoT (şablon "Deprem Dedektoru", 5 sanal pin, 2 olay). Ayrıca Telegram.
+- *Veriler tutuluyor mu, bir ay sonra görebilir miyim?* Evet. ThingSpeak'e dakikada bir kayıt: ayda ~43.200,
+  yılda ~530.000 (ücretsiz hak yılda 3 milyon). Grafik kendiliğinden çizilir, CSV indirilir.
+- *Kaç kere okudu?* Saniyede 100 okuma → günde ~8,6 milyon, ayda ~259 milyon. Her kayıtta field8 = o arada
+  yapılan okuma sayısı (~6000/dk).
+- *Kaç defa devreye girdi? Elle sayarsam?* Sarsıntı sayacı EEPROM'da (elektrik kesilse de sıfırlanmaz);
+  Blynk V2 ve ThingSpeak field5'te. Elle sayım, sayacın doğruluğunu kontrol etmek için kullanılır.
+- *Set değerin var mı?* Eşik 0,02 g; web sayfasından ve Blynk kaydırıcısından (V3) değişir, EEPROM'a yazılır.
+- *Kaç saniyede bir ölçüyor?* 10 ms'de bir (100 Hz). Bulut: ThingSpeak dakikada 1, Blynk 5 dk'da 1
+  (deprem ve canlı izlemede saniyede 1).
+- *Ne ile sıkıştırıyor, nasıl gönderiyor?* Zip yok; kart veriyi kendisi özetliyor (6000 okuma → 1 kayıt,
+  ~700 kat az). Telegram HTTPS, Blynk TCP, ThingSpeak HTTP GET.
+- *Akım nerede?* Akım ölçmüyoruz, ivme ölçüyoruz. Tüketim tahmini ~90 mA × 5 V ≈ 0,45 W (rapor Tablo 4).
+- *Sensör dijital mi analog mu?* Dijital: MEMS, içinde 16 bit ADC, I²C ile okunur; A0 kullanılmıyor.
+- *Elektrik kesilirse?* Ayarlar ve sayaç EEPROM'da kalır; elektrik gelince kendiliğinden bağlanır.
+  Üründe pil yedeği önerdik.
+- *Bu veritabanı büyük veri mi?* Tek cihaz değil (yılda ~530 bin satır, tek bilgisayara sığar).
+  100.000 cihazda büyük veri: MQTT + Kafka + Flink + TimescaleDB + Spark (rapor Bölüm 8).
+- *Kaça satarsın?* Prototip 656 TL; seri üretimde birim ~300–350 TL, satış ~900 TL, premium ~39 TL/ay
+  (tahmin, rapor Bölüm 7.2).
 
 ## 6. Kim neyi anlatsın (öneri)
 
