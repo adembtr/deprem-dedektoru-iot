@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Hoca Soruları – Hazırlık (Deprem Dedektörü)</title>
+<style>
+@page { size: A4; margin: 15mm 14mm 15mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "Noto Sans", "DejaVu Sans", Arial, sans-serif; font-size: 10.2pt; line-height: 1.42; color: #1d2733; margin: 0; }
+h1 { font-size: 18pt; margin: 0 0 2px; color: #183a5a; }
+.alt { color: #5a6b7b; margin: 0 0 10px; font-size: 9.5pt; }
+h2 { font-size: 12.5pt; color: #fff; background: #24507a; padding: 4px 9px; border-radius: 4px; margin: 16px 0 8px; break-after: avoid; }
+h3 { font-size: 10.6pt; color: #183a5a; margin: 10px 0 4px; break-after: avoid; }
+p { margin: 3px 0 6px; }
+.kutu { border: 1px solid #c9d6e2; background: #f4f8fb; border-radius: 6px; padding: 7px 10px; margin: 6px 0 10px; break-inside: avoid; }
+.uyari { border-color: #e7c27a; background: #fff8e8; }
+.ezber { border-color: #9cc9a6; background: #eef8f0; }
+table { border-collapse: collapse; width: 100%; margin: 4px 0 10px; font-size: 9.3pt; break-inside: avoid; }
+th, td { border: 1px solid #b9c7d4; padding: 3px 6px; vertical-align: top; text-align: left; }
+th { background: #dce6f1; }
+.s { break-inside: avoid; margin: 0 0 7px; padding-left: 9px; border-left: 3px solid #24507a; }
+.s .q { font-weight: 700; color: #183a5a; }
+.s .q small { font-weight: 400; color: #6b7b8b; }
+.goster { color: #2d6a3e; }
+.etiket { display: inline-block; font-size: 8pt; font-weight: 700; padding: 0 5px; border-radius: 3px; vertical-align: 1px; }
+.ok { background: #d8f0dd; color: #1e6b33; }
+.yeni { background: #ffe9b8; color: #7a5200; }
+ul, ol { margin: 3px 0 6px; padding-left: 20px; }
+li { margin: 1px 0; }
+.iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #eef2f6; padding: 0 3px; border-radius: 3px; }
+</style></head><body>
+
+<h1>Hoca Soruları – Hazırlık</h1>
+<p class="alt">IoT Tabanlı Deprem (Sarsıntı) Dedektörü · Ayman Shabika, Adem Batur · 18.12.2026 · Diğer grupların sunumunda sorulan sorular bizim projeye uyarlandı.</p>
+
+<div class="kutu uyari"><b>Durum:</b>
+<span class="etiket ok">DENENDİ</span> algılama, alarm, web sayfası, USB bağlantısı, olay günlüğü.
+<span class="etiket yeni">YENİ</span> <b>Blynk telefon uygulaması</b>, <b>ThingSpeak bulut veritabanı</b> ve <b>toplam sarsıntı sayacı</b> bugün koda eklendi. Kart takılınca denenecek; Telegram'ın gerçek bot testi de o zaman yapılacak. Sunumdan önce hepsini bir kez çalıştırıp görmemiz şart.</div>
+
+<div class="kutu ezber"><b>Önce bunu ezberleyin (30 saniye):</b><br>
+“Sensör saniyede <b>100 kez</b> ölçüyor, deprem kararını <b>kart kendisi</b> veriyor; internet olmasa da siren çalar.
+Veriler üç yere gidiyor: <b>Blynk</b> telefon uygulamasına (canlı değer, bildirim, sustur düğmesi, eşik ayarı),
+<b>ThingSpeak</b> bulut veritabanına (her dakika bir kayıt + her sarsıntı, süresiz saklanır, grafik ve CSV)
+ve <b>Telegram</b>'a (tablo ve grafikli rapor). Kaç kez alarm verdiği kartta sayılıyor ve buluta yazılıyor;
+elle saymaya gerek yok.”</div>
+
+<h2>1. Veri nereye, ne sıklıkla gidiyor? (Hoca bu tabloyu görmek isteyecek)</h2>
+<table>
+<tr><th>Nerede</th><th>Ne tutuluyor</th><th>Ne sıklıkla</th><th>Ne kadar saklanır</th></tr>
+<tr><td>Kartın RAM'i</td><td>Ham ölçüm (3 eksen ivme, jiroskop, sıcaklık), son 30 olay</td><td>10 ms'de bir (100 Hz)</td><td>Elektrik kesilene kadar</td></tr>
+<tr><td>Kartın EEPROM'u</td><td>Eşik, ses, ışık süresi, <b>toplam sarsıntı sayısı</b>, WiFi ve anahtarlar</td><td>Değiştiğinde</td><td>Kalıcı (elektrik kesilse de)</td></tr>
+<tr><td>Web sayfası</td><td>Canlı grafik, 3 eksen grafiği, olay günlüğü tablosu</td><td>20 Hz</td><td>Sayfa açıkken; günlük <b>CSV</b> indirilir</td></tr>
+<tr><td><b>Blynk bulutu</b></td><td>V0 titreşim, V1 durum, V2 sayaç, V3 eşik; deprem bildirimleri</td><td>5 dk'da bir; deprem ve “canlı izle”de saniyede bir</td><td>Ücretsiz planda 1 hafta</td></tr>
+<tr><td><b>ThingSpeak</b></td><td>8 alanlı özet (aşağıda)</td><td>Dakikada bir; sarsıntı bitince hemen</td><td><b>Süresiz</b>; grafik + CSV</td></tr>
+<tr><td>Telegram</td><td>Bildirim, rapor tablosu, titreşim grafiği</td><td>Olay olunca; komutlar 10 sn'de bir okunur</td><td>Sohbette kalır</td></tr>
+</table>
+
+<div class="iki">
+<div><h3>ThingSpeak kanal alanları</h3>
+<table>
+<tr><th>Alan</th><th>İçerik</th></tr>
+<tr><td>field1</td><td>Son 1 dk'nın en yüksek titreşimi (g)</td></tr>
+<tr><td>field2</td><td>Son 1 dk'nın ortalama titreşimi (g)</td></tr>
+<tr><td>field3</td><td>Sensör sıcaklığı (°C)</td></tr>
+<tr><td>field4</td><td>Durum (0 sakin, 2 uyarı ışığı)</td></tr>
+<tr><td>field5</td><td>Toplam sarsıntı sayısı</td></tr>
+<tr><td>field6</td><td>Sarsıntının en yüksek ivmesi, PGA (g)</td></tr>
+<tr><td>field7</td><td>Sarsıntının tahmini şiddeti (MMI)</td></tr>
+<tr><td>field8</td><td>O dakikadaki okuma sayısı (~6000)</td></tr>
+</table></div>
+<div><h3>Blynk uygulaması (telefon)</h3>
+<table>
+<tr><th>Pin</th><th>Uygulamada</th></tr>
+<tr><td>V0</td><td>Titreşim: gösterge + geçmiş grafiği (SuperChart)</td></tr>
+<tr><td>V1</td><td>Durum: Sakin / DEPREM / Sarsıntı durdu</td></tr>
+<tr><td>V2</td><td>Toplam sarsıntı sayısı</td></tr>
+<tr><td>V3</td><td>Eşik kaydırıcısı (set değeri), karta kaydedilir</td></tr>
+<tr><td>V4</td><td>Düğmeler: Sustur · Canlı izle (2 dk) · Sesi dene</td></tr>
+<tr><td>Olay</td><td><code>deprem</code>: telefona bildirim; <code>sarsinti</code>: süre, PGA, MMI zaman çizelgesine yazılır</td></tr>
+</table></div>
+</div>
+
+<h2>2. Uygulama, veri ve bulut soruları</h2>
+
+<div class="s"><p class="q">Telefon uygulaması var mı? <small>(hoca: “Uygulama önemli, Blynk ile yap”)</small></p>
+<p>Var: <b>Blynk IoT</b>. Canlı titreşim göstergesi, geçmiş grafiği, durum, toplam sarsıntı sayısı, eşik kaydırıcısı ve Sustur / Canlı izle / Sesi dene düğmeleri var. Deprem başlayınca telefona bildirim gelir. Ayrıca <b>Telegram botu</b> var (/durum, /gecmis, /grafik, /sustur). İnternet yoksa kartın kendi “Deprem” WiFi'sinden açılan web sayfası çalışır.</p>
+<p class="goster">Göster: Blynk'i aç, “Canlı izle”ye bas, masayı salla; gösterge ve grafik oynasın.</p></div>
+
+<div class="s"><p class="q">Değerleri depolayıp sunuyor musun? Veriler nerede tutuluyor?</p>
+<p>Evet, üç katmanda tutuluyor (yukarıdaki tablo): kartta (EEPROM'da sayaç ve ayarlar), <b>Blynk bulutunda</b> (son 1 hafta) ve <b>ThingSpeak bulut veritabanında</b> (süresiz). ThingSpeak'te her kayıt zaman damgalı bir satırdır; grafikle gösterilir, CSV olarak indirilir.</p></div>
+
+<div class="s"><p class="q">Bir ay çalıştırdın, ben görmek istersem görebilir miyim? Son ay kaç kere okudu?</p>
+<p>Evet, ThingSpeak'te. Dakikada bir kayıt düşer: bir ayda <b>~43.200 kayıt</b>. Grafikte tarih aralığı seçilir; “Export” ile CSV iner. Blynk'in ücretsiz planı yalnızca 1 hafta sakladığı için uzun süreli kayıt için ThingSpeak'i ekledik.</p>
+<p><b>Okuma sayısı:</b> saniyede 100 okuma → günde 8.640.000 → <b>ayda yaklaşık 259 milyon okuma</b>. Her dakikanın okuma sayısı field8'e yazılıyor, ayın toplamı bundan hesaplanır. Web sayfası da “açılıştan beri okuma” sayısını gösteriyor.</p></div>
+
+<div class="s"><p class="q">Kaç defa alarm verdi? <small>(fan projesindeki “kaç defa devreye girdi” sorusunun bizdeki karşılığı)</small></p>
+<p>Kart her gerçek sarsıntıda sayacı 1 artırıyor ve EEPROM'a yazıyor (elektrik kesilse de kalıyor). Sayaç Blynk'te V2'de, ThingSpeak'te field5'te. Her sarsıntı Blynk'in zaman çizelgesinde saatiyle listeleniyor; Telegram'da /gecmis son 8 sarsıntıyı tablo olarak veriyor. Simülasyonlar sayılmıyor.</p></div>
+
+<div class="s"><p class="q">“Elle sayarsam ne anlama gelir?”</p>
+<p>Hocanın demek istediği: sayılar elle değil, depolanmış veriden otomatik çıkmalı. Bizde sayaç kartta tutuluyor, her olay zaman damgasıyla buluta yazılıyor; “son ay kaç sarsıntı oldu” sorusu kayıtlardan cevaplanır.</p></div>
+
+<div class="s"><p class="q">Grafikleri göster. Değişimlerin grafiği nerede? <small>(akım grafiği sorusunun bizdeki karşılığı: titreşim grafiği)</small></p>
+<ul>
+<li><b>Web sayfası:</b> canlı titreşim grafiği (20 Hz) ve X/Y/Z eksen grafiği, sarsıntı yönü pusulası.</li>
+<li><b>Blynk:</b> titreşim ve sayaç geçmiş grafiği (SuperChart; saat / gün / hafta).</li>
+<li><b>ThingSpeak:</b> her alanın zaman grafiği (en yüksek ve ortalama titreşim, sıcaklık, sayaç, PGA, MMI).</li>
+<li><b>Telegram:</b> sarsıntı bitince titreşim grafiği resim olarak gelir; /grafik son 15 saniyeyi çizer.</li>
+</ul></div>
+
+<div class="s"><p class="q">Her şeyi tabloda göstermen gerek.</p>
+<p>Web sayfasında olay günlüğü tablosu (CSV indirilir); Telegram'da /durum ve /gecmis tabloları ve sarsıntı rapor tablosu; ThingSpeak'te veri tablosu ve CSV; Blynk'te olay listesi.</p></div>
+
+<div class="s"><p class="q">Set değerin var mı?</p>
+<p>Var: <b>titreşim eşiği</b>, varsayılan <b>0,02 g</b>. Blynk'teki kaydırıcıdan, web sayfasından ya da USB'den değişir ve EEPROM'a kaydedilir. Ayrıca alarm sesi, ses seviyesi ve uyarı ışığı süresi (varsayılan 30 sn) ayarlanabilir.</p></div>
+
+<div class="s"><p class="q">Kaç saniyede bir ölçüyor?</p>
+<p>Sensör <b>10 ms'de bir</b> (saniyede 100) okunur. Web grafiği saniyede 20 nokta çizer. Blynk'e normalde 5 dakikada bir, deprem ve canlı izlemede saniyede bir gider. ThingSpeak'e dakikada bir gider (ücretsiz hesapta en az 15 sn arayla). Telegram komutları 10 sn'de bir okunur.</p></div>
+
+<div class="s"><p class="q">Verileri ne ile sıkıştırıyor, nasıl gönderiyor?</p>
+<p><b>Dürüst cevap:</b> gzip gibi bir sıkıştırma yok; onun yerine <b>uç işleme (özetleme)</b> var. Kart ham veriyi kendisi işleyip yalnızca özeti gönderiyor. Ham veri saniyede ~1,2 KB, yani ayda ~3 GB eder. Gönderilen özet dakikada ~100 bayt, ayda ~4 MB. Bu da <b>yaklaşık 700 kat</b> daha az veri demek.</p>
+<p><b>Nasıl:</b> Blynk'e kendi protokolüyle TCP üzerinden, ThingSpeak'e HTTP GET ile, Telegram'a HTTPS (TLS şifreli) JSON ile. Büyük veri aşamasında Kafka mesajları LZ4/Snappy ile, arşiv Parquet sütunlu biçimle sıkıştırılır.</p></div>
+
+<div class="s"><p class="q">Bu yaptığın veritabanı big data olur mu? Big data var mı?</p>
+<p>Tek cihazın verisi büyük veri <b>değil</b>: ThingSpeak'te ayda ~43 bin satır, birkaç MB. Büyük veri, iş modelindeki gibi <b>100.000 cihaz</b> olunca oluşur. Her cihaz saniyede 100 bayt gönderirse günde ~864 GB eder (raporda 8.2). Hacim, hız ve çeşitlilik bu durumda büyük veri tanımına uyar.</p></div>
+
+<div class="s"><p class="q">Big data'yı ne ile yapacaksın?</p>
+<p>Cihazlar → <b>MQTT</b> (EMQX) → <b>Kafka</b> (dayanıklı olay akışı) → <b>Flink</b> (saniyeler içinde anlık analiz: aynı bölgede çok cihaz sarsıldı mı?) ve <b>Spark</b> (arşivde toplu analiz, makine öğrenmesi) → <b>TimescaleDB + PostGIS</b> (güncel veri) ve <b>veri gölü / Parquet</b> (arşiv) → <b>Grafana</b>, sarsıntı haritası, bildirimler. Gerekçeler raporda Tablo 11'de. Çıkacak bilgiler: mahalle sarsıntı haritası, bina sağlığı karnesi, saniyeler önceden uyarı, yanlış alarm ayıklama, zemin etkisi haritası.</p></div>
+
+<div class="s"><p class="q">Platformları göreyim. <small>(“Firebase gördü bitti”: diğer grup Firebase'i gösterince yetti)</small></p>
+<p><b>Blynk</b> (uygulama + bulut), <b>ThingSpeak</b> (bulut veritabanı, grafik, CSV; derste gösterildi, biz daha ayrıntılı kullandık), <b>Telegram Bot API</b>, <b>QuickChart</b> (grafik resmi), <b>Web Serial</b> (USB ile sayfa), captive portal ve <b>mDNS</b> (deprem.local).</p>
+<p><b>“Neden Firebase değil?”</b> derse: ThingSpeak zaman serisi için hazır grafik ve CSV veriyor, düz HTTP ile çalışıyor. Firebase ikinci bir TLS bağlantısı ister. ESP8266'nın belleği zaten Telegram'ın TLS bağlantısını taşıyor.</p></div>
+
+<h2>3. Donanım ve sensör soruları</h2>
+
+<div class="s"><p class="q">Sensör nasıl çalışıyor?</p>
+<p>MPU6050 bir <b>MEMS ivmeölçer + jiroskop</b>. Çipin içinde silikondan, yaylara asılı mikroskobik bir kütle var. Ivme olunca kütle kayar, kondansatör plakaları arasındaki mesafe ve kapasite değişir. Çipin içindeki <b>16 bit ADC</b> bunu sayıya çevirir. ±8 g aralığında 1 g = 4096 birim; 21 Hz alçak geçiren filtre açık. Ayrıca sıcaklık ölçer.</p></div>
+
+<div class="s"><p class="q">Kullandığınız sensör dijital mi, analog mu?</p>
+<p><b>Dijital.</b> MPU6050 veriyi <b>I²C</b> ile gönderir (SDA = D2, SCL = D1, adres 0x68, 400 kHz). Analogdan dijitale çevirme çipin içinde yapılır; NodeMCU'nun analog girişi (A0) kullanılmıyor.</p></div>
+
+<div class="s"><p class="q">Teknolojileri göreyim (ESP vb.)</p>
+<p><b>NodeMCU v3 (ESP8266):</b> 160 MHz, 80 KB RAM, 4 MB flash, 2,4 GHz WiFi. Aynı anda hem kendi ağını açıyor hem ev ağına bağlanıyor. Arduino IDE, C++. Kütüphaneler: Wire (I²C), EEPROM, ESP8266WiFi, WebServer, DNSServer, mDNS, BearSSL (TLS), HTTPClient, Blynk. Çizimler PlantUML ve SVG ile yapıldı.</p></div>
+
+<div class="s"><p class="q">Akım nerede? Ne kadar elektrik harcıyor? <small>(Ayman cevaplasın)</small></p>
+<p>Akım ölçmüyoruz; bizim ölçtüğümüz büyüklük <b>ivme / titreşim</b>. Devrede akımla ilgili tasarım kararı buzzer'da: ESP8266 pini yaklaşık 12 mA verebiliyor, buzzer'a daha fazlası gerekiyor. Bu yüzden 2N2222 transistörle 5 V'tan sürülüyor; 1 kΩ taban direnci pin akımını sınırlıyor. LED akımı (3,3 − 2) V / 220 Ω ≈ 6 mA. Tahmini tüketim ortalama ~80 mA × 5 V ≈ <b>0,4 W</b>, ayda yaklaşık 0,3 kWh (veri sayfası değerleriyle hesap, ölçülmedi).</p></div>
+
+<div class="s"><p class="q">Gerçek hayatta nasıl kullanılır? Sensörleri nereye koyarsın?</p>
+<p>Cihaz masaya değil, <b>duvara ya da zemine vidayla sabitlenir</b>; yatak odası veya koridor olur. Prize adaptörle takılır, ev WiFi'si sayfadan bir kez girilir. Sabitlendikten sonra butona 2 sn basılıp kalibre edilir. Aile Blynk ya da Telegram'dan izler. Ürün aşamasında geliştirme kartı yerine ESP modülü ve sensör tek baskı devrede, plastik kutuda olur.</p></div>
+
+<div class="s"><p class="q">Elektrik kesilirse ne olur? <small>(diğer gruba “motor çalışırken elektrik kesildi” diye sordu)</small></p>
+<p>Cihaz kapanır. Ayarlar, sayaç ve anahtarlar EEPROM'da, geçmiş kayıtlar bulutta olduğu için hiçbir şey kaybolmaz. Elektrik gelince 2 sn kalibrasyonla kendiliğinden devam eder. Deprem sırasında elektrik kesilebileceği için ürün aşamasında <b>yedek pil</b> öneriyoruz: 18650 pil, TP4056 şarj devresi ve 5 V yükseltici (powerbank mantığı). <b>İnternet kesilirse</b> siren ve ışık yine çalışır, çünkü karar kartta veriliyor. Bulut ve Telegram, internet gelince devam eder.</p></div>
+
+<h2>4. Maliyet ve iş modeli soruları</h2>
+
+<div class="s"><p class="q">Maliyet ne, kaça satarsın?</p>
+<p><b>Prototip:</b> yaklaşık <b>656 TL</b> (raporda Tablo 9; en pahalıları NodeMCU 227 TL ve MPU6050 211 TL). Parçalar kitlerden geldiği için cebimizden para çıkmadı.</p>
+<p><b>Ürün olursa (tahmin, raporda fiyat yok):</b></p>
+<ul>
+<li>Seri üretimde birim maliyet ~300–350 TL. Geliştirme kartı yerine ESP-12 modülü, tek baskı devre, kutu ve adaptör kullanılır; breadboard ve kablo masrafı kalkar.</li>
+<li>Satış fiyatı <b>~900 TL</b>.</li>
+<li>İsteğe bağlı <b>premium abonelik ~39 TL/ay</b>: aile grubu bildirimi, SMS veya arama ile uyarı, geçmiş raporlar.</li>
+<li>Temel alarm aboneliksiz çalışır.</li>
+</ul></div>
+
+<div class="s"><p class="q">İş modeli kavramı nedir?</p>
+<p>Osterwalder ve Pigneur'un <b>İş Modeli Kanvası</b>: bir işin kime, hangi değeri, hangi kanallarla sunduğunu ve nasıl para kazandığını tek sayfada gösterir. <b>9 blok:</b> müşteri segmentleri, değer önerisi, kanallar, müşteri ilişkileri, gelir akışları, anahtar kaynaklar, anahtar faaliyetler, anahtar ortaklar, maliyet yapısı.</p></div>
+
+<div class="s"><p class="q">İş modelini göster. <small>(raporda Şekil 11 + hedef kitle tablosu Tablo 10)</small></p>
+<table>
+<tr><th style="width:24%">Blok</th><th>SarsıntıBekçisi</th></tr>
+<tr><td><b>Müşteri segmentleri (hedef kitle)</b></td><td><b>Birincil:</b> deprem riski yüksek illerdeki aileler, özellikle evde yaşlı, engelli ya da küçük çocuk olanlar ve uzakta yaşayan yakınları. Diğerleri: site yönetimleri; okul, yurt ve hastaneler; küçük işletmeler; veri müşterileri (sigorta, belediye).</td></tr>
+<tr><td>Değer önerisi</td><td>Sarsıntı anında siren ve ışık; telefona anında bildirim; süre, PGA ve MMI raporu; düşük fiyat ve kolay kurulum; bina titreşim karnesi.</td></tr>
+<tr><td>Kanallar</td><td>E-ticaret ve kendi sitemiz; site yöneticileri; kurum satışları; belediye ve sigorta kampanyaları; sosyal medya.</td></tr>
+<tr><td>Müşteri ilişkileri</td><td>Otomatik bildirim, aylık cihaz sağlık raporu, kurulum videosu, destek botu.</td></tr>
+<tr><td>Gelir akışları</td><td>Cihaz satışı, premium abonelik, kurumsal panel lisansı, anonim toplu veri raporları.</td></tr>
+<tr><td>Anahtar kaynaklar / faaliyetler</td><td>Algılama algoritması, bulut altyapısı, toplanan veri / üretim ve kalibrasyon, yazılım güncelleme, veri analizi.</td></tr>
+<tr><td>Anahtar ortaklar</td><td>Parça ve PCB tedarikçileri, bulut sağlayıcı, site yönetim şirketleri, üniversiteler, sigorta, belediye, AFAD gönüllü programları.</td></tr>
+<tr><td>Maliyet yapısı</td><td>Parça ve montaj, bulut ve SMS ücretleri, Ar-Ge, pazarlama, CE sertifikası ve garanti.</td></tr>
+</table></div>
+
+<h2>5. Yeni demo sırası (kart takılıp denendikten sonra)</h2>
+<ol>
+<li>Kart USB'ye takılı, ev WiFi'sine ya da telefonun hotspot'una bağlı. Web sayfasında Blynk ve ThingSpeak “bağlı” görünüyor.</li>
+<li>Telefonda <b>Blynk</b> açılır: gösterge, durum “Sakin”, toplam sarsıntı sayısı.</li>
+<li>“<b>Canlı izle</b>”ye basılır, masa sallanır: gösterge ve grafik oynar, alarm çalar. Telefona Blynk bildirimi ve Telegram mesajı gelir.</li>
+<li>Sallama durunca: Telegram'a rapor tablosu ve grafik gelir, Blynk'te sayaç 1 artar, olay listesinde yeni satır görünür.</li>
+<li>Bilgisayarda <b>ThingSpeak</b> kanalı açılır: grafiklerde yeni nokta ve PGA değeri görünür; “Export” ile CSV gösterilir.</li>
+<li>Blynk'te <b>eşik kaydırıcısı</b> oynatılır: web sayfasındaki eşik de değişir (set değeri).</li>
+</ol>
+<p><b>İş bölümü:</b> Ayman donanım, sensör, akım ve güç, maliyet. Adem uygulama, bulut, veri, büyük veri, iş modeli.</p>
+
+</body></html>

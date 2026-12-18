@@ -221,6 +221,15 @@ footer.bilgi .cip{color:var(--soluk);margin:0}
     <div class="wifi-satir"><button class="b-mavi" id="tgKaydet" type="button">Kaydet</button><button class="b-gri" id="tgKapat" type="button">Kapat</button></div>
    </div></details>
  </section>
+ <section class="kutu"><div class="kutu-bas"><h2>Bulut: Blynk + ThingSpeak</h2><span class="rozet kapali" id="blRozet">kapalı</span></div>
+  <p class="wifi-yazi" id="blYazi">-</p>
+  <details class="wifi-ac" id="blAc"><summary>Anahtarları gir</summary>
+   <div class="wifi-form">
+    <input id="blAnahtar" type="password" placeholder="Blynk cihaz anahtarı (Auth Token)" maxlength="35" autocomplete="off" spellcheck="false">
+    <input id="tsAnahtar" type="password" placeholder="ThingSpeak Write API Key" maxlength="19" autocomplete="off" spellcheck="false">
+    <div class="wifi-satir"><button class="b-mavi" id="blKaydet" type="button">Kaydet</button><button class="b-gri" id="blKapat" type="button">Kapat</button></div>
+   </div></details>
+ </section>
  <section class="kutu gunluk-kutu">
   <div class="kutu-bas"><h2>Olay günlüğü</h2><span id="olaySay"></span></div>
   <div class="yan-arac"><label><input type="checkbox" id="sadeceDeprem"> Sadece depremler</label><span class="bosluk"></span><button class="b-gri" id="csv">CSV indir</button><button class="b-gri" id="temizle">Temizle</button></div>
@@ -262,6 +271,7 @@ function usbYanit(u,o){const a=new URL(u,'http://kart/'),q=a.searchParams,d=USB.
   case '/wifi':{const b=new URLSearchParams(o&&o.body?String(o.body):a.search);usbKomut('n'+(b.get('ssid')||'')+(b.get('ssid')?'\t'+(b.get('sifre')||''):''));break}
   case '/telegram':{const b=new URLSearchParams(o&&o.body?String(o.body):a.search);usbKomut('g'+(b.get('token')||''));break}
   case '/tara':{const t=USB.tara;USB.tara=null;usbKomut('a');j=t&&t.aglar?t:{tariyor:1};break}
+  case '/bulut':{const b=new URLSearchParams(o&&o.body?String(o.body):a.search);if(b.has('blynk'))usbKomut('k'+b.get('blynk'));if(b.has('ts'))usbKomut('h'+b.get('ts'));break}
   case '/sustur':usbKomut('s');break;
   case '/kalibre':usbKomut('c');break;
   case '/test':usbKomut('t');break;
@@ -374,7 +384,7 @@ async function al(){try{const r=await fetch('/veri?son='+son,{cache:'no-store'})
  setTimeout(al,100)}
 
 // ---- Olay günlüğü: tarayıcıda saklanır, kart yeniden başlasa da silinmez ----
-const TUR={0:['Sarsıntı durdu','k0'],1:['Serbest düşüş','k1'],2:['Cihaz eğildi','k2'],3:['Kalibrasyon yapıldı','k3'],4:['Alarm susturuldu','k4'],5:['DEPREM BAŞLADI','k5'],6:['Uyarı bitti · sistem normal','k6'],7:['Sistem açıldı','k7'],8:['Cihaz bağlandı','k8'],9:['WiFi ağına bağlandı','k8'],10:['Telegram bağlandı','k8']};
+const TUR={0:['Sarsıntı durdu','k0'],1:['Serbest düşüş','k1'],2:['Cihaz eğildi','k2'],3:['Kalibrasyon yapıldı','k3'],4:['Alarm susturuldu','k4'],5:['DEPREM BAŞLADI','k5'],6:['Uyarı bitti · sistem normal','k6'],7:['Sistem açıldı','k7'],8:['Cihaz bağlandı','k8'],9:['WiFi ağına bağlandı','k8'],10:['Telegram bağlandı','k8'],11:['Blynk uygulaması bağlandı','k8']};
 let kayit=[];try{kayit=JSON.parse(localStorage.getItem('dd_kayit')||'[]')}catch(e){kayit=[]}
 let bid=localStorage.getItem('dd_bid')||'',sonNo=+(localStorage.getItem('dd_son')||0),olayMesgul=false;
 function kaydet(){try{localStorage.setItem('dd_kayit',JSON.stringify(kayit));localStorage.setItem('dd_bid',bid);localStorage.setItem('dd_son',sonNo)}catch(e){}}
@@ -418,7 +428,7 @@ async function durumAl(){try{const j=await (await fetch('/durum',{cache:'no-stor
  const sinyal=j.ap!=null?'“Deprem” ağı · '+j.ap+' cihaz bağlı':'-';
  $('sensorAd').textContent=kim+' · ±8 g · 100 Hz';
  $('bilgi').innerHTML=cip(['Sensör: '+kim,'Ölçüm: ±8 g, saniyede 100','Çalışma süresi: '+sureYaz(j.ut),'Boş bellek: '+(j.heap/1024).toFixed(0)+' KB','WiFi: '+sinyal,j.ip&&j.ip!='-'?'Adres: http://'+j.ip+'/':'']);
- wifiGoster(j);tgGoster(j);
+ wifiGoster(j);tgGoster(j);blGoster(j);
  olaylariAl(j)}catch(e){}
  setTimeout(durumAl,1000)}
 $('esik').addEventListener('input',e=>{esik=+e.target.value;$('esikDeger').textContent=esik.toFixed(3)+' g';$('esikYazi').textContent=esik.toFixed(3)+' g';ciz()});
@@ -456,6 +466,17 @@ $('tgKaydet').addEventListener('click',()=>{const a=$('tgAnahtar').value.trim();
  fetch('/telegram',{method:'POST',body:new URLSearchParams({token:a})}).catch(()=>{});
  $('tgAnahtar').value='';$('tgAc').open=false;$('tgRozet').textContent='kaydedildi';$('tgRozet').className='rozet bekle'});
 $('tgKapat').addEventListener('click',()=>{if(confirm('Telegram bildirimi kapatılsın mı? (Bot anahtarı karttan silinir)'))fetch('/telegram',{method:'POST',body:new URLSearchParams({token:''})}).catch(()=>{})});
+const BL_ACIKLAMA='Telefon uygulaması (<b>Blynk</b>) ve bulut veritabanı (<b>ThingSpeak</b>): anahtarları girince kart verileri buluta yazar, geçmiş grafikleri oradan izlenir. Kart internete bağlı olmalı (yukarıdaki WiFi kutusu).';
+function blGoster(j){if(j.bl==null)return;const r=$('blRozet'),y=$('blYazi');
+ if(!j.bl&&!j.ts){r.textContent='kapalı';r.className='rozet kapali';y.innerHTML=BL_ACIKLAMA;return}
+ const B=['kapalı','internet bekleniyor','bağlanıyor','bağlı','anahtar hatalı'][j.bl]||'-',T=['kapalı','internet bekleniyor','kaydediyor','reddedildi (anahtar?)','bağlantı yok'][j.ts]||'-';
+ const iyi=(!j.bl||j.bl==3)&&(!j.ts||j.ts==2);r.textContent=iyi?'bağlı':'bekliyor';r.className='rozet '+(iyi?'':'bekle');
+ y.innerHTML='Blynk: <b>'+B+'</b> · ThingSpeak: <b>'+T+'</b>'+(j.tsk?' (kayıt #'+j.tsk+')':'')+'<br>Toplam sarsıntı: <b>'+(j.ss||0)+'</b> · açılıştan beri okuma: <b>'+(j.ok||0).toLocaleString('tr-TR')+'</b>'}
+$('blYazi').innerHTML=BL_ACIKLAMA;
+$('blKaydet').addEventListener('click',()=>{const b=$('blAnahtar').value.trim(),t=$('tsAnahtar').value.trim();if(!b&&!t)return $('blAnahtar').focus();
+ const p=new URLSearchParams();if(b)p.set('blynk',b);if(t)p.set('ts',t);fetch('/bulut',{method:'POST',body:p}).catch(()=>{});
+ $('blAnahtar').value='';$('tsAnahtar').value='';$('blAc').open=false;$('blRozet').textContent='kaydedildi';$('blRozet').className='rozet bekle'});
+$('blKapat').addEventListener('click',()=>{if(confirm('Bulut bağlantısı kapatılsın mı? (Blynk ve ThingSpeak anahtarları karttan silinir)'))fetch('/bulut',{method:'POST',body:new URLSearchParams({blynk:'',ts:''})}).catch(()=>{})});
 $('wifiAc').addEventListener('toggle',e=>{if(e.target.open)wifiTara()});
 $('wifiTara').addEventListener('click',wifiTara);
 $('wifiListe').addEventListener('change',e=>{if(e.target.value){$('wifiAd').value=e.target.value;$('wifiSifre').focus()}});

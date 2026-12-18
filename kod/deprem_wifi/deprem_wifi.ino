@@ -6,6 +6,8 @@
 // Kablo sadece elektrik verir; ev interneti gerekmez. USB ile grafik (bu PC'de): Proje/grafik_usb.py
 // Istege bagli: sayfadan ev/okul WiFi'si girilirse ayni agdaki PC'ler deprem.local ile acar ve
 // Telegram botu calisir (deprem olunca telefona mesaj; /durum /sustur /test /sim komutlari).
+// Bulut (istege bagli, anahtarlar sayfadan girilir): Blynk = telefon uygulamasi (canli deger, alarm bildirimi,
+// sustur / canli izle dugmeleri, esik ayari); ThingSpeak = uzun sureli bulut veritabani (dakikada bir ozet + her sarsinti).
 //
 // Baglantilar:
 //   MPU6050  VCC->3V  GND->G  SCL->D1  SDA->D2
@@ -30,6 +32,12 @@
 #include <WiFiClientSecure.h>
 #include <ESP8266HTTPClient.h>
 #include <time.h>
+// Blynk (telefon uygulamasi). Sablon kimligi gizli degildir; cihaz anahtari (Auth Token) kodda degil, sayfadan girilir.
+#define BLYNK_TEMPLATE_ID   "TMPL_DOLDUR"
+#define BLYNK_TEMPLATE_NAME "Deprem Dedektoru"
+#define BLYNK_NO_BUILTIN                 // uygulama kartin pinlerine dogrudan dokunamasin
+#define BLYNK_NO_DEFAULT_BANNER
+#include <BlynkSimpleEsp8266.h>
 #include "sayfa.h"
 
 const uint8_t MPU_ADR = 0x68;
@@ -145,6 +153,34 @@ HTTPClient tgHttp;
 bool     tgIstemciHazir = false;
 ESP8266WebServer sunucu(80);
 bool sunucuAcik = false;
+// Bulut: Blynk (telefon uygulamasi) + ThingSpeak (uzun sureli veritabani). Anahtarlar EEPROM'da, kodda yok.
+// Blynk sanal pinleri: V0 titresim (g), V1 durum (0 sakin, 1 deprem, 2 uyari), V2 sarsinti sayisi,
+//   V3 esik (g, uygulamadan ayarlanir), V4 kontrol (1 sustur, 2 canli izle 2 dk, 3 sesi dene)
+// Ucretsiz Blynk ayda ~30.000 mesaj verir: titresim normalde 5 dk'da bir, deprem / canli izlemede saniyede bir gider.
+struct BulutAyar { uint32_t imza; char blynk[36]; char ts[20]; };
+const uint32_t BULUT_IMZA = 0xB1C10001;
+const int BULUT_ADRES = 256;           // Telegram (176) arkasi
+BulutAyar bulut;
+struct Sayac { uint32_t imza; uint32_t sarsinti; };
+const uint32_t SAYAC_IMZA = 0x5A7A0001;
+const int SAYAC_ADRES = 320;
+uint32_t sarsintiSay = 0;              // toplam gercek sarsinti (simulasyon sayilmaz), elektrik kesilse de kalir
+uint32_t okumaSay = 0;                 // acilistan beri sensor okuma sayisi
+uint8_t  blDurum = 0;                  // Blynk: 0 kapali, 1 internet bekleniyor, 2 baglaniyor, 3 bagli, 4 anahtar gecersiz
+bool     blBasladi = false;
+uint32_t blDeneme = 0;
+uint8_t  blHata = 0;
+uint32_t canliBitis = 0;               // uygulamadan "canli izle": bu zamana kadar saniyede bir titresim gider
+float    blTepe = 0;                   // Blynk'e son gonderimden beri en yuksek titresim
+int      blSonDurum = -1;
+uint32_t blSonSay = 0xFFFFFFFF;
+float    blSonEsik = -1;
+uint8_t  tsDurum = 0;                  // ThingSpeak: 0 kapali, 1 internet bekleniyor, 2 calisiyor, 3 reddedildi, 4 baglanti yok
+uint32_t tsSon = 0, tsKayit = 0;       // son gonderim zamani, ThingSpeak'teki son kayit numarasi
+float    tsTepe = 0, tsToplam = 0;     // bu araliktaki en yuksek ve toplam titresim
+uint32_t tsOrnek = 0;                  // bu araliktaki okuma sayisi
+bool     tsOlayBekliyor = false;       // sarsinti bitti: ilk firsatta (15 sn kurali) ayrintisiyla gonder
+float    tsOlayPga = 0;
 
 // ---------------- Ayarlar (kalici) ----------------
 struct Ayar { uint32_t imza; float esik; uint8_t ses; uint16_t sure; uint8_t seviye; };
@@ -152,7 +188,7 @@ const uint32_t IMZA = 0xDE9E0005;
 const uint32_t ESKI_IMZA = 0xDE9E0004;  // hassasiyet artirildi: eski kayittaki esik bir kere 0.02'ye iner
 
 void ayarYukle() {
-  EEPROM.begin(320);
+  EEPROM.begin(336);
   Ayar a;
   EEPROM.get(0, a);
   if ((a.imza == IMZA || a.imza == ESKI_IMZA) && a.esik >= 0.005 && a.esik <= 1.0) {
@@ -226,6 +262,7 @@ void olayKaydet(uint8_t tur, uint32_t bas, uint32_t sure, float pga, float tepe,
   olayJson(j, olaySay);
   Serial.println(j);  // USB grafigi olayi aninda alir
   tgOlay(o);          // Telegram'a da yaz (baglantisi varsa)
+  bulutOlay(o);       // Blynk bildirimi, sayac, ThingSpeak
 }
 
 // Sustur: alarm caliyorsa sesi keser (isik devam eder); uyari isigi yaniyorsa onu kapatir
@@ -659,6 +696,11 @@ void yavasJson(String &j, bool olaylarla) {  // saniyede bir degisenler
   j += F(",\"sip\":\""); j += staDurum == 2 ? WiFi.localIP().toString() : String("-"); j += '"';
   j += F(",\"tg\":"); j += (int)tgDurum;                        // Telegram: 0 kapali .. 3 hazir (bkz. tgDurum)
   j += F(",\"tgb\":\""); jsonYazi(j, tgBotAdi.c_str()); j += '"';
+  j += F(",\"bl\":"); j += (int)blDurum;                        // Blynk: 0 kapali .. 3 bagli, 4 anahtar hatali
+  j += F(",\"ts\":"); j += (int)tsDurum;                        // ThingSpeak: 0 kapali .. 2 calisiyor
+  j += F(",\"tsk\":"); j += tsKayit;                            // ThingSpeak'teki son kayit no
+  j += F(",\"ss\":"); j += sarsintiSay;                         // toplam sarsinti sayisi
+  j += F(",\"ok\":"); j += okumaSay;                            // acilistan beri sensor okuma sayisi
   j += F(",\"ip\":\""); j += WiFi.softAPIP().toString(); j += '"';
   j += F(",\"ses\":"); j += (int)sesTipi;
   j += F(",\"d\":"); j += (int)alarmSureSn;
@@ -738,6 +780,11 @@ void sunucuBaslat() {
   });
   sunucu.on("/telegram", []() {  // token: bot anahtarini kaydet; bos: Telegram'i kapat
     tgAyarla(sunucu.arg("token"));
+    sunucu.send(200, "text/plain", "ok");
+  });
+  sunucu.on("/bulut", []() {  // blynk / ts: anahtari kaydet; bos: o servisi kapat
+    if (sunucu.hasArg("blynk")) blynkAyarla(sunucu.arg("blynk"));
+    if (sunucu.hasArg("ts")) tsAyarla(sunucu.arg("ts"));
     sunucu.send(200, "text/plain", "ok");
   });
   sunucu.on("/tara", []() {
@@ -851,6 +898,12 @@ void wifiBaslat() {
   if (tg.imza != TG_IMZA) memset(&tg, 0, sizeof(tg));
   tg.token[63] = 0;
   tgDurum = tg.token[0] ? 1 : 0;
+  EEPROM.get(BULUT_ADRES, bulut);
+  if (bulut.imza != BULUT_IMZA) memset(&bulut, 0, sizeof(bulut));
+  bulut.blynk[35] = 0; bulut.ts[19] = 0;
+  Sayac sy;
+  EEPROM.get(SAYAC_ADRES, sy);
+  sarsintiSay = sy.imza == SAYAC_IMZA ? sy.sarsinti : 0;
   evAgaBaglan();
   Serial.printf("# WiFi agi: '%s' (sifresiz). Baglanin, sayfa acilir. Adres: http://%s/  ya da  http://deprem.local/\n",
                 AG_ADI, WiFi.softAPIP().toString().c_str());
@@ -1155,6 +1208,7 @@ void tgYokla() {  // bota gelen mesajlari oku (komutlar)
     m += F("Titreşim   "); m += String(titresim, 3); m += F(" g\n");
     m += F("Eşik       "); m += String(esik, 3); m += F(" g\n");
     m += F("Sıcaklık   "); m += String(sicaklik, 1); m += F(" °C\n");
+    m += F("Sarsıntı   "); m += sarsintiSay; m += F(" kez (toplam)\n");
     m += F("Çalışma    "); m += sureYazi(millis() / 1000); m += F("</pre>\n");
     m += F("Sayfa: http://deprem.local/ ("); m += WiFi.localIP().toString(); m += ')';
     tgYazTablo(m);
@@ -1231,6 +1285,172 @@ void tgDongu() {
   }
 }
 
+// ---------------- Bulut: Blynk (telefon uygulamasi) + ThingSpeak (veritabani) ----------------
+void bulutKaydet() {
+  bulut.imza = BULUT_IMZA;
+  EEPROM.put(BULUT_ADRES, bulut);
+  EEPROM.commit();
+}
+
+void blynkAyarla(const String &anahtar) {
+  String t = anahtar;
+  t.trim();
+  memset(bulut.blynk, 0, sizeof(bulut.blynk));
+  t.substring(0, 35).toCharArray(bulut.blynk, sizeof(bulut.blynk));
+  bulutKaydet();
+  if (blBasladi) Blynk.disconnect();
+  blBasladi = false;
+  blHata = 0;
+  blDurum = bulut.blynk[0] ? 1 : 0;
+  Serial.println(bulut.blynk[0] ? F("# Blynk anahtari kaydedildi") : F("# Blynk kapatildi"));
+}
+
+void tsAyarla(const String &anahtar) {
+  String t = anahtar;
+  t.trim();
+  memset(bulut.ts, 0, sizeof(bulut.ts));
+  t.substring(0, 19).toCharArray(bulut.ts, sizeof(bulut.ts));
+  bulutKaydet();
+  tsSon = millis() - 50000;            // ~10 sn sonra ilk kayit
+  tsDurum = bulut.ts[0] ? 1 : 0;
+  Serial.println(bulut.ts[0] ? F("# ThingSpeak anahtari kaydedildi") : F("# ThingSpeak kapatildi"));
+}
+
+// Olaylar: deprem basinda uygulamaya bildirim, bitince sayac + ozet (Blynk zaman cizelgesi ve ThingSpeak)
+void bulutOlay(const Olay &o) {
+  if (o.tur == 0 && !o.sim) {
+    sarsintiSay++;
+    Sayac sy{SAYAC_IMZA, sarsintiSay};
+    EEPROM.put(SAYAC_ADRES, sy);
+    EEPROM.commit();
+  }
+  if (o.tur == 0 && !o.sim) {          // veritabanina yalniz gercek sarsintilar
+    tsOlayBekliyor = true;
+    tsOlayPga = o.pga;
+  }
+  if (!Blynk.connected()) return;
+  if (o.tur == 5) {
+    String d = o.sim ? F("Simülasyon: ") : F("");
+    d += F("Deprem algılandı! Başlangıç ivmesi "); d += String(o.pga, 3); d += F(" g");
+    Blynk.logEvent("deprem", d);
+  } else if (o.tur == 0) {
+    int s = mmiHesap(o.pga);
+    String d = o.sim ? F("Simülasyon: ") : F("");
+    d += F("Sarsıntı #"); d += sarsintiSay; d += F(": "); d += String(o.sure / 1000.0f, 1);
+    d += F(" sn, en yüksek "); d += String(o.pga, 3); d += F(" g, MMI "); d += MMI_ROMA[s];
+    Blynk.logEvent("sarsinti", d);
+  }
+}
+
+BLYNK_CONNECTED() {                    // baglaninca guncel degerleri gonder
+  blSonDurum = -1;
+  blSonSay = 0xFFFFFFFF;
+  blSonEsik = -1;
+  Blynk.virtualWrite(V0, titresim);
+  blTepe = 0;
+  olayKaydet(11, millis(), 0, 0, 0, 0, 0, 0);
+  Serial.println(F("# Blynk bagli"));
+}
+BLYNK_WRITE(V3) {                      // uygulamadaki esik kaydiricisi (set degeri)
+  esikAyarla(param.asFloat());
+}
+BLYNK_WRITE(V4) {                      // uygulamadaki dugmeler
+  int k = param.asInt();
+  if (k == 1) susturVeyaKapat();
+  else if (k == 2) { canliBitis = millis() + 120000; Serial.println(F("# Blynk: canli izleme 2 dk")); }
+  else if (k == 3) testBitis = millis() + 2500;
+}
+
+void blynkGonder(uint32_t simdi) {
+  static uint32_t sonV0 = 0;
+  int st = alarm ? 1 : (uyari ? 2 : 0);
+  if (st != blSonDurum) { Blynk.virtualWrite(V1, st); blSonDurum = st; }
+  if (sarsintiSay != blSonSay) { Blynk.virtualWrite(V2, sarsintiSay); blSonSay = sarsintiSay; }
+  if (fabsf(esik - blSonEsik) > 0.0001f) { Blynk.virtualWrite(V3, esik); blSonEsik = esik; }
+  bool hizli = alarm || uyari || (int32_t)(canliBitis - simdi) > 0;
+  if ((hizli && simdi - sonV0 >= 1000) || simdi - sonV0 >= 300000UL) {
+    Blynk.virtualWrite(V0, blTepe);    // aradaki en yuksek titresim (kisa darbeler kaybolmasin)
+    blTepe = 0;
+    sonV0 = simdi;
+  }
+}
+
+void blynkDongu() {
+  if (!bulut.blynk[0]) { blDurum = 0; return; }
+  if (staDurum != 2) { blDurum = 1; return; }  // internet yok
+  uint32_t simdi = millis();
+  if (!blBasladi) {
+    Blynk.config(bulut.blynk, "blynk.cloud", 80);
+    Blynk.connect(0);                  // beklemeden "baglaniyor" durumuna al; baglanti asagida, araliklarla denenir
+    blBasladi = true;
+    blDeneme = simdi - 600000UL;
+  }
+  if (Blynk.isTokenInvalid()) { blDurum = 4; return; }
+  if (Blynk.connected()) {
+    blDurum = 3;
+    blHata = 0;
+    Blynk.run();
+    blynkGonder(simdi);
+    return;
+  }
+  blDurum = 2;
+  if (simdi - blDeneme < 4000) { Blynk.run(); return; }  // giris yaniti bekleniyor
+  if (alarm) return;                   // deprem sirasinda baglanti denemesi (bekletme) yok
+  if (simdi - blDeneme >= (10000UL << min<uint8_t>(blHata, 3))) {  // 10, 20, 40, 80 sn arayla dene
+    blDeneme = simdi;
+    if (blHata < 4) blHata++;
+    uint32_t t0 = millis();
+    Blynk.run();
+    if (millis() - t0 > 1500) Serial.printf("# Blynk baglanma denemesi %lu ms surdu\n", (unsigned long)(millis() - t0));
+  }
+}
+
+// ThingSpeak: dakikada bir ozet (en yuksek / ortalama titresim, sicaklik, durum, sayac, okuma sayisi);
+// sarsinti bitince en yuksek ivme ve MMI de eklenir. Duz HTTP (TLS yok): bellek ve sure az.
+void tsDongu() {
+  if (!bulut.ts[0]) { tsDurum = 0; return; }
+  if (staDurum != 2) { tsDurum = 1; return; }
+  if (alarm) return;                   // deprem sirasinda bekletme yok; bitince gonderilir
+  uint32_t simdi = millis();
+  bool olay = tsOlayBekliyor && simdi - tsSon >= 16000;  // ucretsiz hesap: en az 15 sn arayla
+  if (!olay && simdi - tsSon < (tsDurum >= 3 ? 120000UL : 60000UL)) return;
+  tsSon = simdi;
+  String u = F("http://api.thingspeak.com/update?api_key=");
+  u += bulut.ts;
+  u += F("&field1="); u += String(tsTepe, 4);
+  u += F("&field2="); u += String(tsOrnek ? tsToplam / tsOrnek : titresim, 4);
+  u += F("&field3="); u += String(sicaklik, 1);
+  u += F("&field4="); u += uyari ? 2 : 0;
+  u += F("&field5="); u += sarsintiSay;
+  if (olay) {
+    u += F("&field6="); u += String(tsOlayPga, 3);
+    u += F("&field7="); u += mmiHesap(tsOlayPga);
+  }
+  u += F("&field8="); u += tsOrnek;
+  WiFiClient c;
+  HTTPClient h;
+  h.setTimeout(3000);
+  int kod = -1;
+  String y;
+  uint32_t t0 = millis();
+  if (h.begin(c, u)) {
+    kod = h.GET();
+    if (kod > 0) y = h.getString();
+    h.end();
+  }
+  long no = kod == 200 ? y.toInt() : 0;
+  if (no > 0) {
+    tsDurum = 2;
+    tsKayit = no;
+    tsTepe = 0; tsToplam = 0; tsOrnek = 0;
+    if (olay) tsOlayBekliyor = false;
+  } else {
+    tsDurum = (kod == 200 || kod == 400 || kod == 401) ? 3 : 4;  // 0 yaniti: anahtar yanlis ya da cok sik
+    Serial.printf("# ThingSpeak kaydi olmadi (%d)\n", kod);
+  }
+  if (millis() - t0 > 1500) Serial.printf("# ThingSpeak istegi %lu ms surdu\n", (unsigned long)(millis() - t0));
+}
+
 // ---------------- Seri komutlar ----------------
 void jsonBas(bool olaylarla) {
   String j;
@@ -1264,6 +1484,8 @@ void seriKomut() {
           evAgKaydet(t < 0 ? deger : deger.substring(0, t), t < 0 ? String() : deger.substring(t + 1));
         }
         else if (k == 'g') tgAyarla(deger);  // g<bot anahtari>  (bos: kapat)
+        else if (k == 'k') blynkAyarla(deger);  // k<Blynk cihaz anahtari>  (bos: kapat)
+        else if (k == 'h') tsAyarla(deger);     // h<ThingSpeak yazma anahtari>  (bos: kapat)
         else if (k == 'a') { String j; j.reserve(900); j += F("#A "); taramaJson(j); Serial.println(j); }
       }
       satir = "";
@@ -1343,6 +1565,11 @@ void loop() {
   if (simdi - sonOrnek >= 10) {  // 100 Hz olcum
     sonOrnek = simdi;
     algila(simdi);
+    okumaSay++;                  // bulut ozetleri
+    tsOrnek++;
+    tsToplam += titresim;
+    if (titresim > tsTepe) tsTepe = titresim;
+    if (titresim > blTepe) blTepe = titresim;
   }
 
   if (simdi - sonKayit >= 50) {  // 20 Hz grafik verisi
@@ -1376,4 +1603,6 @@ void loop() {
   seriKomut();
   wifiDongu();
   tgDongu();
+  blynkDongu();
+  tsDongu();
 }
