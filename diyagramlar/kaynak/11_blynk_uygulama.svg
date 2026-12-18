@@ -30,8 +30,8 @@
 <!-- grafik -->
 <rect x="100" y="388" width="410" height="250" rx="12" fill="#fff" stroke="#C9D3DE"/>
 <text x="118" y="414" font-size="14" fill="#4A5A6A">Titreşim grafiği (geçmiş)</text>
-<g font-size="12" fill="#2F5D8A"><rect x="300" y="400" width="200" height="24" rx="12" fill="#EEF4FB"/>
-<text x="318" y="417">1sa</text><text x="358" y="417" font-weight="bold">6sa</text><text x="398" y="417">1g</text><text x="430" y="417">1hf</text><text x="466" y="417">1ay</text></g>
+<g font-size="12" fill="#2F5D8A"><rect x="300" y="400" width="164" height="24" rx="12" fill="#EEF4FB"/>
+<text x="318" y="417">1sa</text><text x="358" y="417" font-weight="bold">6sa</text><text x="398" y="417">1g</text><text x="430" y="417">1hf</text></g>
 <g stroke="#E3E8EE"><path d="M130,450 H495"/><path d="M130,500 H495"/><path d="M130,550 H495"/><path d="M130,600 H495"/></g>
 <path d="M130,600 H495 M130,445 V600" stroke="#9AA7B4" stroke-width="1.5" fill="none"/>
 <path d="M130,592 L180,590 L230,593 L280,589 L300,520 L312,470 L324,540 L336,588 L390,591 L440,590 L495,592" fill="none" stroke="#2F5D8A" stroke-width="2.5" stroke-dasharray="6 5"/>
